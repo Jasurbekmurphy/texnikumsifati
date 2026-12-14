@@ -79,6 +79,15 @@ So'rovnoma quyidagicha ishlaydi:
 
 O'qituvchilar ro'yxati so'rovnomaning o'zida saqlanadi va repozitoriyaga tushmaydi.
 
+**Teng taqsimot.** Tizim har bir guruhda har bir o'qituvchi necha marta baholanganini hisoblab boradi. Har bir yangi o'quvchiga shu paytgacha eng kam baholangan o'qituvchilar biriktiriladi, qolganlarini esa xohlasa baholaydi. Hisoblagichda faqat son saqlanadi, kim baholagani va qanday ball qo'ygani yo'q. Natijalar sahifasidagi «Teng taqsimot» bo'limida ko'rinadi. So'rovnoma qaysi guruhlarga tegishli ekanini konstruktorda tanlaysiz.
+
+## Word (.docx) eksport
+Natijalar → **Javoblar ro'yxati**:
+- javobni ochib **«Word (.docx)»** tugmasini bossangiz, bitta o'quvchining javobi chiqadi;
+- **«Word'ga (N ta…)»** tugmasi ro'yxatdagi hammasini bitta faylga chiqaradi, har bir o'quvchi alohida sahifada bo'ladi. Guruh filtri ham ishlaydi.
+
+Hujjat qog'oz so'rovnoma ko'rinishida bo'ladi: belgilangan variantlar ☑, qolganlari ☐ belgisi bilan, oxirida imzo joylari.
+
 ## HTTPS
 Tug'ilgan sana va telefon raqami internet orqali yuborilgani uchun **domen + HTTPS tavsiya etiladi**:
 ```bash

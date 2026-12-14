@@ -27,6 +27,7 @@ function db() {
     CREATE TABLE IF NOT EXISTS sozlamalar(k TEXT PRIMARY KEY, v TEXT);
     CREATE TABLE IF NOT EXISTS sessiyalar(token TEXT PRIMARY KEY, muddat INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS kirish_xato(ip TEXT, vaqt INTEGER);
+    CREATE TABLE IF NOT EXISTS oq_hisob(sid TEXT NOT NULL, guruh TEXT NOT NULL, oqituvchi TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(sid, guruh, oqituvchi));
   ");
   seed_once($pdo);
   return $pdo;
@@ -93,11 +94,12 @@ function groups_of($list) {
 }
 function qcount($s) { if ($s['turi'] === 'oqituvchi') return count(soz($s, 'mezonlar', []) ?: []); return count(array_filter($s['savollar'], function ($q) { return ($q['type'] ?? '') !== 'section'; })); }
 // O'qituvchilar yuklamasi: guruh -> [o'qituvchi -> fanlar]
-function yuklama_groups($s) {
-  $m = [];
+function yuklama_groups($s, $all = false) {
+  $m = []; $only = $all ? [] : (soz($s, 'tGuruhlar', []) ?: []);
   foreach ((soz($s, 'yuklama', []) ?: []) as $r) {
     $g = str($r['g'] ?? ''); $o = str($r['o'] ?? ''); $f = str($r['f'] ?? '');
     if ($g === '' || $o === '') continue;
+    if ($only && !in_array($g, $only, true)) continue;
     if (!isset($m[$g][$o])) $m[$g][$o] = [];
     if ($f !== '' && !in_array($f, $m[$g][$o], true)) $m[$g][$o][] = $f;
   }
@@ -213,12 +215,25 @@ function submit_inner($p) {
 }
 
 // O'qituvchilarni baholash: guruh faqat tekshirish uchun ishlatiladi va SAQLANMAYDI
+// Teng taqsimot: guruhdagi o'qituvchilar shu paytgacha eng kam baholangani birinchi (tenglarda tasodifiy)
+function pub_teacher_order($id, $guruh) {
+  $s = survey($id);
+  if (!$s || !is_open($s) || $s['turi'] !== 'oqituvchi') return [];
+  $grp = null; foreach (yuklama_groups($s) as $g) if ($g['guruh'] === str($guruh)) $grp = $g;
+  if (!$grp) return [];
+  $n = []; foreach (all('SELECT oqituvchi, n FROM oq_hisob WHERE sid=? AND guruh=?', [$s['id'], $grp['guruh']]) as $r) $n[$r['oqituvchi']] = (int)$r['n'];
+  $l = $grp['oqituvchilar'];
+  foreach ($l as $i => $t) $l[$i]['_k'] = [($n[$t['o']] ?? 0), mt_rand()];
+  usort($l, function ($a, $b) { return $a['_k'] <=> $b['_k']; });
+  return array_map(function ($t) { return ['o' => $t['o'], 'f' => $t['f']]; }, $l);
+}
 function submit_teacher($s, $p) {
   $mez = soz($s, 'mezonlar', []) ?: []; $nm = count($mez);
   $grp = null; foreach (yuklama_groups($s) as $g) if ($g['guruh'] === str($p['guruh'] ?? '')) $grp = $g;
   if (!$grp) return ['ok' => false, 'xato' => 'Guruhni tanlang.'];
   $allowed = []; foreach ($grp['oqituvchilar'] as $t) $allowed[$t['o']] = $t['f'];
-  $need = min(max(1, (int)soz($s, 'min', 5)), count($allowed));
+  $skip = 0; foreach ((is_array($p['otmaydi'] ?? null) ? $p['otmaydi'] : []) as $o) if (isset($allowed[str($o)])) $skip++;
+  $need = max(1, min(max(1, (int)soz($s, 'min', 5)), count($allowed) - $skip));
   $seen = []; $bah = [];
   foreach ((is_array($p['baholar'] ?? null) ? $p['baholar'] : []) as $b) {
     $o = str($b['o'] ?? '');
@@ -236,6 +251,9 @@ function submit_teacher($s, $p) {
   // vaqt faqat sana bilan, guruh/ism yozilmaydi
   q('INSERT INTO javoblar(sid,vaqt,bosqich,guruh,yonalish,fish,telefon,kalit,javob) VALUES(?,?,?,?,?,?,?,?,?)',
     [$s['id'], today_(), '', '', '', '', '', 'anon-' . bin2hex(random_bytes(8)), $javob]);
+  // hisoblagich: faqat "guruh -> o'qituvchi -> necha marta" (kim va qanday baholagani yo'q)
+  $st = db()->prepare('INSERT INTO oq_hisob(sid,guruh,oqituvchi,n) VALUES(?,?,?,1) ON CONFLICT(sid,guruh,oqituvchi) DO UPDATE SET n=n+1');
+  foreach ($bah as $b) $st->execute([$s['id'], $grp['guruh'], $b['o']]);
   return ['ok' => true, 'fish' => ''];
 }
 
@@ -309,6 +327,7 @@ function adm_save($token, $s) {
     $y = []; foreach (($z['yuklama'] ?? []) as $r) { $g = mb_substr(str($r['g'] ?? ''), 0, 20); $o = mb_substr(str($r['o'] ?? ''), 0, 120); if ($g !== '' && $o !== '') $y[] = ['g' => $g, 'o' => $o, 'f' => mb_substr(str($r['f'] ?? ''), 0, 160)]; }
     if (!$y) err('Oʻqituvchilar yuklamasi boʻsh');
     $z['yuklama'] = array_slice($y, 0, 5000); $z['guruhlar'] = [];
+    $z['tGuruhlar'] = array_values(array_filter(array_map(function ($g) { return mb_substr(str($g), 0, 20); }, is_array($z['tGuruhlar'] ?? null) ? $z['tGuruhlar'] : []), 'strlen'));
     $s['sozlama'] = $z; $s['savollar'] = [];
   }
   $row = [$id, str($s['nomi']), str($s['tavsif'] ?? ''), $turi, $holat,
@@ -327,7 +346,7 @@ function adm_duplicate($token, $id) {
 }
 function adm_delete($token, $id) {
   chk($token);
-  q('DELETE FROM javoblar WHERE sid=?', [str($id)]); q('DELETE FROM sorovnomalar WHERE id=?', [str($id)]); return true;
+  q('DELETE FROM javoblar WHERE sid=?', [str($id)]); q('DELETE FROM oq_hisob WHERE sid=?', [str($id)]); q('DELETE FROM sorovnomalar WHERE id=?', [str($id)]); return true;
 }
 
 // ====== ADMIN: natijalar ======
@@ -340,7 +359,9 @@ function adm_results($token, $id) {
   $aud = [];
   if ($s['turi'] === 'shaxsiy' || soz($s, 'guruhSorash', false))
     foreach (audience($s) as $t) $aud[] = ['bosqich' => $t['bosqich'], 'guruh' => $t['guruh'], 'yonalish' => $t['yonalish'], 'fish' => $t['fish']];
-  return ['survey' => $s, 'javoblar' => $res, 'auditoriya' => $aud, 'url' => '', 'bugunSana' => today_()];
+  $out = ['survey' => $s, 'javoblar' => $res, 'auditoriya' => $aud, 'url' => '', 'bugunSana' => today_()];
+  if ($s['turi'] === 'oqituvchi') $out['hisob'] = all('SELECT guruh, oqituvchi, n FROM oq_hisob WHERE sid=?', [$s['id']]);
+  return $out;
 }
 function adm_deleteResponse($token, $id, $kalit) { chk($token); q('DELETE FROM javoblar WHERE sid=? AND kalit=?', [str($id), str($kalit)]); return true; }
 
@@ -411,7 +432,7 @@ function backup($token) {
 }
 
 // ====== SO'ROVLARNI QABUL QILISH ======
-$PUBLIC = ['pub_info', 'pub_list', 'pub_survey', 'pub_students', 'pub_submit', 'adm_login'];
+$PUBLIC = ['pub_info', 'pub_list', 'pub_survey', 'pub_students', 'pub_submit', 'pub_teacher_order', 'adm_login'];
 $ADMIN = ['adm_theme', 'adm_logout', 'adm_password', 'adm_overview', 'adm_groups', 'adm_get', 'adm_save', 'adm_status', 'adm_duplicate', 'adm_delete',
           'adm_results', 'adm_deleteResponse', 'adm_students', 'adm_unlock', 'adm_student_save', 'adm_student_delete', 'adm_students_import'];
 
