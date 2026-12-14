@@ -91,7 +91,21 @@ function groups_of($list) {
   }
   $m = array_values($m); usort($m, 'natcmp_groups'); return $m;
 }
-function qcount($s) { return count(array_filter($s['savollar'], function ($q) { return ($q['type'] ?? '') !== 'section'; })); }
+function qcount($s) { if ($s['turi'] === 'oqituvchi') return count(soz($s, 'mezonlar', []) ?: []); return count(array_filter($s['savollar'], function ($q) { return ($q['type'] ?? '') !== 'section'; })); }
+// O'qituvchilar yuklamasi: guruh -> [o'qituvchi -> fanlar]
+function yuklama_groups($s) {
+  $m = [];
+  foreach ((soz($s, 'yuklama', []) ?: []) as $r) {
+    $g = str($r['g'] ?? ''); $o = str($r['o'] ?? ''); $f = str($r['f'] ?? '');
+    if ($g === '' || $o === '') continue;
+    if (!isset($m[$g][$o])) $m[$g][$o] = [];
+    if ($f !== '' && !in_array($f, $m[$g][$o], true)) $m[$g][$o][] = $f;
+  }
+  uksort($m, 'strnatcmp');
+  $out = [];
+  foreach ($m as $g => $ts) { ksort($ts); $l = []; foreach ($ts as $o => $fs) $l[] = ['o' => $o, 'f' => $fs]; $out[] = ['guruh' => (string)$g, 'oqituvchilar' => $l]; }
+  return $out;
+}
 
 // ====== OMMAVIY ======
 function setting($k, $d = null) { $r = one('SELECT v FROM sozlamalar WHERE k=?', [$k]); return $r ? $r['v'] : $d; }
@@ -116,6 +130,11 @@ function pub_survey($id) {
   $out = ['id' => $s['id'], 'nomi' => $s['nomi'], 'tavsif' => $s['tavsif'], 'turi' => $s['turi'],
           'sozlama' => ['telefon' => soz($s, 'telefon', true) !== false, 'guruhSorash' => (bool)soz($s, 'guruhSorash', false), 'tugash' => soz($s, 'tugash', '')],
           'savollar' => $s['savollar']];
+  if ($s['turi'] === 'oqituvchi') {
+    $out['sozlama']['mezonlar'] = soz($s, 'mezonlar', []); $out['sozlama']['min'] = (int)soz($s, 'min', 5);
+    $out['guruhlar'] = yuklama_groups($s); $out['savollar'] = [];
+    return $out;
+  }
   if ($s['turi'] === 'shaxsiy' || soz($s, 'guruhSorash', false)) $out['guruhlar'] = groups_of(audience($s));
   return $out;
 }
@@ -154,6 +173,7 @@ function pub_submit($p) {
 function submit_inner($p) {
   $s = survey($p['sid'] ?? '');
   if (!$s || !is_open($s)) return ['ok' => false, 'xato' => 'Soʻrovnoma yopilgan yoki topilmadi.'];
+  if ($s['turi'] === 'oqituvchi') return submit_teacher($s, $p);
   $javob = json_encode(clean_answers($s, $p['javob'] ?? []), JSON_UNESCAPED_UNICODE);
   if ($s['turi'] === 'shaxsiy') {
     $t = one('SELECT * FROM talabalar WHERE id=?', [(int)($p['id'] ?? 0)]);
@@ -189,6 +209,33 @@ function submit_inner($p) {
   }
   q('INSERT INTO javoblar(sid,vaqt,bosqich,guruh,yonalish,fish,telefon,kalit,javob) VALUES(?,?,?,?,?,?,?,?,?)',
     [$s['id'], now_(), $g['bosqich'] ?? '', $g['guruh'] ?? '', $g['yonalish'] ?? '', '', '', 'anon-' . bin2hex(random_bytes(6)), $javob]);
+  return ['ok' => true, 'fish' => ''];
+}
+
+// O'qituvchilarni baholash: guruh faqat tekshirish uchun ishlatiladi va SAQLANMAYDI
+function submit_teacher($s, $p) {
+  $mez = soz($s, 'mezonlar', []) ?: []; $nm = count($mez);
+  $grp = null; foreach (yuklama_groups($s) as $g) if ($g['guruh'] === str($p['guruh'] ?? '')) $grp = $g;
+  if (!$grp) return ['ok' => false, 'xato' => 'Guruhni tanlang.'];
+  $allowed = []; foreach ($grp['oqituvchilar'] as $t) $allowed[$t['o']] = $t['f'];
+  $need = min(max(1, (int)soz($s, 'min', 5)), count($allowed));
+  $seen = []; $bah = [];
+  foreach ((is_array($p['baholar'] ?? null) ? $p['baholar'] : []) as $b) {
+    $o = str($b['o'] ?? '');
+    if (!isset($allowed[$o]) || isset($seen[$o])) continue;
+    $m = array_values(is_array($b['m'] ?? null) ? $b['m'] : []);
+    if (count($m) !== $nm) continue;
+    $ok = true; foreach ($m as $i => $v) { $v = (int)$v; if ($v < 1 || $v > 5) $ok = false; $m[$i] = $v; }
+    if (!$ok) continue;
+    $seen[$o] = 1;
+    $bah[] = ['o' => $o, 'm' => $m, 'izoh' => mb_substr(str($b['izoh'] ?? ''), 0, 600)];
+  }
+  if (count($bah) < $need) return ['ok' => false, 'xato' => "Kamida $need ta oʻqituvchini toʻliq baholang."];
+  shuffle($bah);
+  $javob = json_encode(['baholar' => $bah, 'umumiy' => mb_substr(str($p['umumiy'] ?? ''), 0, 2000)], JSON_UNESCAPED_UNICODE);
+  // vaqt faqat sana bilan, guruh/ism yozilmaydi
+  q('INSERT INTO javoblar(sid,vaqt,bosqich,guruh,yonalish,fish,telefon,kalit,javob) VALUES(?,?,?,?,?,?,?,?,?)',
+    [$s['id'], today_(), '', '', '', '', '', 'anon-' . bin2hex(random_bytes(8)), $javob]);
   return ['ok' => true, 'fish' => ''];
 }
 
@@ -253,7 +300,18 @@ function adm_save($token, $s) {
   $ex = !empty($s['id']) ? survey($s['id']) : null;
   $id = $ex ? $ex['id'] : 'S' . date('ymd') . '-' . strtoupper(bin2hex(random_bytes(2)));
   $holat = in_array($s['holati'] ?? '', ['faol', 'yopiq', 'qoralama'], true) ? $s['holati'] : 'qoralama';
-  $row = [$id, str($s['nomi']), str($s['tavsif'] ?? ''), ($s['turi'] ?? '') === 'anonim' ? 'anonim' : 'shaxsiy', $holat,
+  $turi = in_array($s['turi'] ?? '', ['anonim', 'oqituvchi'], true) ? $s['turi'] : 'shaxsiy';
+  if ($turi === 'oqituvchi') {
+    $z = is_array($s['sozlama'] ?? null) ? $s['sozlama'] : [];
+    $z['mezonlar'] = array_slice(array_values(array_filter(array_map('str', $z['mezonlar'] ?? []), 'strlen')), 0, 10);
+    if (!$z['mezonlar']) err('Kamida bitta baholash mezoni kerak');
+    $z['min'] = max(1, min(20, (int)($z['min'] ?? 5)));
+    $y = []; foreach (($z['yuklama'] ?? []) as $r) { $g = mb_substr(str($r['g'] ?? ''), 0, 20); $o = mb_substr(str($r['o'] ?? ''), 0, 120); if ($g !== '' && $o !== '') $y[] = ['g' => $g, 'o' => $o, 'f' => mb_substr(str($r['f'] ?? ''), 0, 160)]; }
+    if (!$y) err('Oʻqituvchilar yuklamasi boʻsh');
+    $z['yuklama'] = array_slice($y, 0, 5000); $z['guruhlar'] = [];
+    $s['sozlama'] = $z; $s['savollar'] = [];
+  }
+  $row = [$id, str($s['nomi']), str($s['tavsif'] ?? ''), $turi, $holat,
           json_encode($s['sozlama'] ?? new stdClass(), JSON_UNESCAPED_UNICODE), json_encode($s['savollar'] ?? [], JSON_UNESCAPED_UNICODE), $ex ? $ex['yaratilgan'] : now_(), now_()];
   q('INSERT INTO sorovnomalar VALUES(?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET nomi=excluded.nomi,tavsif=excluded.tavsif,turi=excluded.turi,holati=excluded.holati,sozlama=excluded.sozlama,savollar=excluded.savollar,yangilangan=excluded.yangilangan', $row);
   return ['ok' => true, 'id' => $id];

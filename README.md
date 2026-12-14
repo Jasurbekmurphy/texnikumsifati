@@ -68,6 +68,17 @@ cd ~/texnikumsifati && git pull && bash install.sh && php tools/bitiruvchi-yangi
 ```
 Mavjud javoblarga tegilmaydi. Skriptni qayta ishga tushirish ham xavfsiz.
 
+## O'qituvchilarni baholash
+Panel → **Yangi so'rovnoma → «O'qituvchilar faoliyatini baholash»** shablonini tanlang. Keyin **«Excel'dan olish»** tugmasi orqali dars jadvalini yuklang: guruh ustunlari ostida fan va o'qituvchi yozilgan jadval yoki `Guruh | O'qituvchi | Fan` ko'rinishidagi oddiy ro'yxat bo'lishi mumkin.
+
+So'rovnoma quyidagicha ishlaydi:
+- O'quvchi guruhini tanlaydi. Guruh faqat o'qituvchilar ro'yxatini chiqarish uchun ishlatiladi va **saqlanmaydi**.
+- O'qituvchilar har bir o'quvchiga tasodifiy tartibda chiqadi. O'quvchi kamida 5 nafarini 5 ta mezon bo'yicha 1–5 ballga baholaydi.
+- Bazaga faqat sana va baholar yoziladi: ism, guruh, telefon va soat yozilmaydi.
+- Natijalar faqat kamida 5 ta baho olgan o'qituvchilar uchun ko'rsatiladi. Natijalar sahifasida infografika, reyting, mezonlar, izohlar, Excel va rasmiy hisobot bor.
+
+O'qituvchilar ro'yxati so'rovnomaning o'zida saqlanadi va repozitoriyaga tushmaydi.
+
 ## HTTPS
 Tug'ilgan sana va telefon raqami internet orqali yuborilgani uchun **domen + HTTPS tavsiya etiladi**:
 ```bash

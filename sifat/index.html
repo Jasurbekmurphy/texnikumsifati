@@ -88,6 +88,12 @@ label.fld{display:block;font-weight:600;font-size:13px;color:var(--ink2);margin:
 .pub-main{max-width:760px;margin:-14px auto 0;padding:0 12px 50px;position:relative}
 .slist{display:grid;gap:12px}
 .slist .card+.card{margin-top:0}
+.ig-two>*,.qgrid>*,.bars,.bar,.bar .bl{min-width:0}
+.bar .bl .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar .bl span:last-child{flex:none}
+.tcard.ok{border-color:var(--ok);box-shadow:0 0 0 1px var(--ok) inset}
+.tcard.skip{opacity:.55}
+.tcard .tq .scale label{padding:7px 0}
 .scard{display:block;text-decoration:none;color:inherit;cursor:pointer;transition:transform .1s}
 .scard:hover{transform:translateY(-1px);border-color:var(--acc)}
 .scard h3{margin:0 0 4px;font-size:17px}
@@ -332,7 +338,7 @@ svg.act{width:100%;height:180px;display:block}
 <script>
 /* ===================== ASOSIY ===================== */
 var APP = { url: '', muassasa: '', token: null };
-var TEMPLATES = [{"nomi": "Bitiruvchilarning kelajak rejalari", "izoh": "OTM, xorij yoki shu yerda ishlash — shartli boʻlimlar bilan (shaxsiy)", "survey": {"nomi": "Bitiruvchilarning kelajak rejalari", "tavsif": "Texnikumdan keyingi rejalaringizni bilish va ularni amalga oshirishda yordam berish uchun soʻrovnoma. 5–7 daqiqa vaqt oladi.", "turi": "shaxsiy", "holati": "faol", "sozlama": {"telefon": true, "guruhlar": []}, "savollar": [{"id": "q02", "type": "section", "title": "Asosiy reja", "hint": ""}, {"id": "q01", "type": "single", "title": "Texnikumni tamomlaganingizdan soʻng asosiy rejangiz qaysi?", "required": true, "options": ["OTMda oʻqishni davom ettirish", "Xorijga ketish (oʻqish yoki ishlash)", "Shu yerda ishlash, oʻzini band qilish yoki tadbirkorlik", "Hali aniq maqsadim yoʻq"], "other": true}, {"id": "q03", "type": "section", "title": "Oliy taʼlimga kirish", "hint": "OTMga kirmoqchi boʻlganlar uchun", "cond": {"q": "q01", "v": ["OTMda oʻqishni davom ettirish"]}}, {"id": "q04", "type": "text", "title": "1-tanlov: qaysi OTM va yoʻnalishga hujjat topshirasiz?", "hint": "OTM va yoʻnalish nomini toʻliq yozing", "required": true}, {"id": "q05", "type": "text", "title": "2-tanlov: OTM va yoʻnalish"}, {"id": "q06", "type": "single", "title": "Taʼlim shakli", "options": ["Kunduzgi", "Sirtqi", "Kechki"]}, {"id": "q07", "type": "single", "title": "Tanlagan yoʻnalishingiz texnikumdagi mutaxassisligingizga mosmi?", "options": ["Ha, mutaxassisligim boʻyicha", "Yoʻq, boshqa yoʻnalish"]}, {"id": "q08", "type": "multi", "title": "OTMga kirish uchun qanday sertifikatlaringiz bor?", "options": ["Milliy sertifikat (fan)", "IELTS / CEFR (til)", "Olimpiada yoki kasbiy sertifikat", "Hozircha sertifikat yoʻq"]}, {"id": "q09", "type": "text", "title": "Sertifikat(lar)ingiz fani va darajasi / balli", "hint": "Masalan: Matematika – B, IELTS 6.0"}, {"id": "q10", "type": "multi", "title": "Kirish imtihonlariga qayerda tayyorlanyapsiz?", "options": ["Oʻquv markazida", "Repetitor bilan", "Mustaqil / onlayn", "Texnikumdagi qoʻshimcha darslarda", "Hali tayyorlanmayapman"]}, {"id": "q11", "type": "single", "title": "Qancha vaqtdan beri tayyorlanyapsiz?", "options": ["Hali boshlamaganman", "3 oydan kam", "3–6 oy", "6–12 oy", "1 yildan ortiq"]}, {"id": "q12", "type": "single", "title": "Davlat grantiga kira olmasangiz, qanday yoʻl tutasiz?", "options": ["Oila mablagʻi hisobidan kontraktda oʻqiyman", "Taʼlim krediti hisobidan oʻqiyman", "Ishlab, sirtqi yoki kechki shaklda oʻqiyman", "Bir yil tayyorlanib, qayta topshiraman", "Hali bilmayman"]}, {"id": "qkira", "type": "single", "title": "OTMga kira olmasangiz, nima qilasiz?", "required": true, "options": ["Xorijga ketaman", "Shu yerda ishlayman yoki oʻzimni band qilaman", "Hali aniq oʻylab koʻrmadim"], "hint": "Tanlovingizga qarab keyingi savollar ochiladi"}, {"id": "q13", "type": "section", "title": "Xorijga ketish", "hint": "Xorijga ketmoqchi boʻlganlar uchun", "cond": [{"q": "q01", "v": ["Xorijga ketish (oʻqish yoki ishlash)"]}, {"q": "qkira", "v": ["Xorijga ketaman"]}]}, {"id": "q14", "type": "text", "title": "Qaysi davlatga ketmoqchisiz?", "required": true}, {"id": "q15", "type": "multi", "title": "Qanday maqsadda?", "options": ["Oʻqish", "Mutaxassisligim boʻyicha ishlash", "Mavsumiy ishlar", "Boshqa sohada ishlash"]}, {"id": "q16", "type": "single", "title": "Xorijga qanday yoʻl bilan ketishni rejalashtiryapsiz?", "options": ["Tashqi mehnat migratsiyasi agentligi (davlat dasturlari) orqali", "Xorijiy OTMga qabul yoki grant orqali", "Litsenziyaga ega xususiy agentlik orqali", "Qarindosh yoki tanishlar orqali", "Hali bilmayman, maslahat kerak"]}, {"id": "q17", "type": "text", "title": "Qaysi chet tilini oʻrganyapsiz?"}, {"id": "q18", "type": "single", "title": "Til darajangiz", "options": ["Boshlangʻich (A1–A2)", "Oʻrta (B1)", "Yuqori (B2 va undan yuqori)", "Umuman bilmayman"]}, {"id": "q19", "type": "text", "title": "Til sertifikatingiz bormi? Qaysi va qanday daraja?", "hint": "IELTS, TOPIK, JLPT, Goethe, TORFL va b."}, {"id": "q20", "type": "single", "title": "Tilga qancha vaqtdan beri tayyorlanyapsiz?", "options": ["Hali boshlamaganman", "3 oydan kam", "3–6 oy", "6–12 oy", "1 yildan ortiq"]}, {"id": "q21", "type": "multi", "title": "Xorijga ketish uchun hozir nimalar tayyor?", "options": ["Xorijga chiqish pasporti", "Til sertifikati", "Kasbiy sertifikat / malaka hujjati", "Ish beruvchidan taklif yoki shartnoma", "OTMdan qabul xati", "Hali hech narsa tayyor emas"]}, {"id": "q22", "type": "text", "title": "Xorijda qaysi kasb yoki sohada ishlamoqchi / oʻqimoqchisiz?"}, {"id": "q23", "type": "section", "title": "Shu yerda qolib ishlash", "hint": "Oʻzbekistonda qoladiganlar uchun", "cond": [{"q": "q01", "v": ["Shu yerda ishlash, oʻzini band qilish yoki tadbirkorlik"]}, {"q": "qkira", "v": ["Shu yerda ishlayman yoki oʻzimni band qilaman"]}]}, {"id": "q24", "type": "single", "title": "Qanday faoliyat bilan shugʻullanmoqchisiz?", "required": true, "options": ["Mutaxassisligim boʻyicha ishga joylashaman", "Boshqa sohada ishga joylashaman", "Oʻzimni oʻzim band qilaman", "Oʻz biznesimni ochaman (tadbirkorlik)", "Oilaviy ishda yoki ustoz yonida ishlayman"]}, {"id": "q25", "type": "single", "title": "Ish joyingiz aniqmi?", "options": ["Ha, aniq", "Yoʻq, ishga joylashishga yordam kerak"]}, {"id": "q26", "type": "text", "title": "Ish joyingiz: tashkilot nomi va lavozim", "cond": {"q": "q25", "v": ["Ha, aniq"]}}, {"id": "q27", "type": "text", "title": "Qaysi hudud yoki tashkilotda ishlashni xohlaysiz?", "cond": {"q": "q25", "v": ["Yoʻq, ishga joylashishga yordam kerak"]}}, {"id": "q28", "type": "single", "title": "Amaliyot oʻtagan joyingizdan ishga taklif oldingizmi?", "options": ["Ha", "Yoʻq"]}, {"id": "q29", "type": "single", "title": "Qanday oylik maoshni kutasiz?", "options": ["3 mln soʻmgacha", "3–5 mln soʻm", "5–7 mln soʻm", "7 mln soʻmdan yuqori"]}, {"id": "q30", "type": "multi", "title": "Qaysi yoʻnalishda oʻzingizni band qilmoqchi / tadbirkorlik qilmoqchisiz?", "cond": {"q": "q24", "v": ["Oʻzimni oʻzim band qilaman", "Oʻz biznesimni ochaman (tadbirkorlik)"]}, "options": ["Savdo-sotiq", "Chorvachilik / parrandachilik", "Issiqxona, bogʻdorchilik", "Xizmat koʻrsatish (taʼmirlash, tikuvchilik)", "IT, dizayn, frilans", "Ishlab chiqarish (sex, ustaxona)"], "other": true}, {"id": "q31", "type": "single", "title": "Oʻzini oʻzi band qiluvchi sifatida roʻyxatdan oʻtish tartibini bilasizmi?", "cond": {"q": "q24", "v": ["Oʻzimni oʻzim band qilaman", "Oʻz biznesimni ochaman (tadbirkorlik)"]}, "options": ["Ha", "Yoʻq"]}, {"id": "q32", "type": "single", "title": "Faoliyatni boshlash uchun mablagʻni qayerdan olasiz?", "cond": {"q": "q24", "v": ["Oʻzimni oʻzim band qilaman", "Oʻz biznesimni ochaman (tadbirkorlik)"]}, "options": ["Oʻzim yoki ota-onam mablagʻi", "Imtiyozli bank krediti", "Davlat subsidiyasi yoki grant", "Hali bilmayman"]}, {"id": "q33", "type": "number", "title": "Boshlash uchun qancha mablagʻ kerak? (soʻm)", "cond": {"q": "q24", "v": ["Oʻzimni oʻzim band qilaman", "Oʻz biznesimni ochaman (tadbirkorlik)"]}}, {"id": "q34", "type": "section", "title": "Yakuniy savol", "hint": ""}, {"id": "q35", "type": "textarea", "title": "Rejangizni amalga oshirishda nima toʻsqinlik qilmoqda va texnikum, mahalla yoki hokimlikdan qanday yordam kutasiz?"}]}}, {"nomi": "Taʼlim sifatidan qoniqish (oʻquvchilar)", "izoh": "Oʻqitish va sharoitlarni 1–5 shkalada baholash (anonim)", "survey": {"nomi": "Taʼlim sifatidan qoniqish (oʻquvchilar)", "tavsif": "Anonim soʻrovnoma. Javoblaringiz ism-familiyasiz saqlanadi va faqat taʼlim sifatini yaxshilash uchun ishlatiladi.", "turi": "anonim", "holati": "qoralama", "sozlama": {"guruhSorash": true}, "savollar": [{"id": "q01", "type": "section", "title": "Oʻqitish sifati", "hint": "1 — juda yomon, 5 — aʼlo"}, {"id": "q02", "type": "scale", "title": "Mutaxassislik fanlari oʻqitilishi sifati", "max": 5, "minL": "Juda yomon", "maxL": "Aʼlo", "required": true}, {"id": "q03", "type": "scale", "title": "Umumtaʼlim fanlari oʻqitilishi sifati", "max": 5, "minL": "Juda yomon", "maxL": "Aʼlo", "required": true}, {"id": "q04", "type": "scale", "title": "Amaliy mashgʻulotlar va ustaxonalar jihozlanishi", "max": 5, "minL": "Juda yomon", "maxL": "Aʼlo", "required": true}, {"id": "q05", "type": "scale", "title": "Ishlab chiqarish amaliyoti (dual taʼlim) tashkil etilishi", "max": 5, "minL": "Juda yomon", "maxL": "Aʼlo", "required": true}, {"id": "q06", "type": "scale", "title": "Oʻqituvchilarning oʻquvchilarga munosabati", "max": 5, "minL": "Juda yomon", "maxL": "Aʼlo", "required": true}, {"id": "q07", "type": "section", "title": "Sharoitlar", "hint": ""}, {"id": "q08", "type": "scale", "title": "Oʻquv xonalari va kompyuterlar holati", "max": 5, "minL": "Juda yomon", "maxL": "Aʼlo", "required": true}, {"id": "q09", "type": "scale", "title": "Kutubxona va oʻquv adabiyotlari", "max": 5, "minL": "Juda yomon", "maxL": "Aʼlo", "required": true}, {"id": "q10", "type": "scale", "title": "Sanitariya-gigiena sharoitlari (hojatxona, ichimlik suvi)", "max": 5, "minL": "Juda yomon", "maxL": "Aʼlo", "required": true}, {"id": "q11", "type": "multi", "title": "Sizningcha, qaysi sohalarni birinchi navbatda yaxshilash kerak?", "options": ["Amaliy mashgʻulotlar", "Jihozlar va texnika", "Darsliklar", "Oʻqituvchilar malakasi", "Toʻgaraklar va boʻsh vaqt", "Ovqatlanish", "Ishga joylashishga koʻmak"], "other": true}, {"id": "q12", "type": "single", "title": "Texnikumni doʻstlaringizga tavsiya qilasizmi?", "required": true, "options": ["Albatta", "Ehtimol", "Yoʻq"]}, {"id": "q13", "type": "textarea", "title": "Taklif va fikrlaringiz"}]}}, {"nomi": "Oʻqituvchi faoliyatini baholash", "izoh": "Oʻqituvchi darslarini xolis baholash (anonim)", "survey": {"nomi": "Oʻqituvchi faoliyatini baholash", "tavsif": "Anonim soʻrovnoma: oʻqituvchingiz darslarini xolis baholang.", "turi": "anonim", "holati": "qoralama", "sozlama": {"guruhSorash": true}, "savollar": [{"id": "q01", "type": "text", "title": "Oʻqituvchining F.I.Sh. va fani", "required": true}, {"id": "q02", "type": "scale", "title": "Mavzuni tushunarli tushuntiradi", "max": 5, "minL": "Juda yomon", "maxL": "Aʼlo", "required": true}, {"id": "q03", "type": "scale", "title": "Darsga tayyorlanib keladi", "max": 5, "minL": "Juda yomon", "maxL": "Aʼlo", "required": true}, {"id": "q04", "type": "scale", "title": "Amaliy misollar va zamonaviy usullardan foydalanadi", "max": 5, "minL": "Juda yomon", "maxL": "Aʼlo", "required": true}, {"id": "q05", "type": "scale", "title": "Baholashda adolatli", "max": 5, "minL": "Juda yomon", "maxL": "Aʼlo", "required": true}, {"id": "q06", "type": "scale", "title": "Oʻquvchilarga hurmat bilan munosabatda boʻladi", "max": 5, "minL": "Juda yomon", "maxL": "Aʼlo", "required": true}, {"id": "q07", "type": "scale", "title": "Darsni vaqtida boshlaydi va tugatadi", "max": 5, "minL": "Juda yomon", "maxL": "Aʼlo", "required": true}, {"id": "q08", "type": "single", "title": "Darslarda qoʻshimcha toʻlov yoki sovgʻa talab qilinganmi?", "options": ["Yoʻq", "Ha"], "required": true}, {"id": "q09", "type": "textarea", "title": "Oʻqituvchiga tilaklar va takliflar"}]}}, {"nomi": "Dual taʼlim va amaliyot sifati", "izoh": "Korxonadagi amaliyot sifati (shaxsiy, telefonsiz)", "survey": {"nomi": "Dual taʼlim va amaliyot sifati", "tavsif": "Korxonadagi amaliyotingiz qanday oʻtayotganini bilish uchun.", "turi": "shaxsiy", "holati": "qoralama", "sozlama": {"telefon": false}, "savollar": [{"id": "q02", "type": "text", "title": "Amaliyot oʻtayotgan korxona nomi", "required": true}, {"id": "q01", "type": "single", "title": "Amaliyot joyingizda mutaxassisligingiz boʻyicha ish bajaryapsizmi?", "required": true, "options": ["Ha, toʻliq", "Qisman", "Yoʻq, boshqa ishlar"]}, {"id": "q03", "type": "text", "title": "Qanday ishlar bajaryapsiz?", "cond": {"q": "q01", "v": ["Qisman", "Yoʻq, boshqa ishlar"]}}, {"id": "q04", "type": "single", "title": "Korxonada sizga ustoz (mas'ul xodim) biriktirilganmi?", "options": ["Ha, doim yordam beradi", "Ha, lekin kam shugʻullanadi", "Yoʻq"]}, {"id": "q05", "type": "scale", "title": "Amaliyotdan olgan bilim va koʻnikmalaringizni baholang", "max": 5, "minL": "Hech narsa", "maxL": "Juda koʻp", "required": true}, {"id": "q06", "type": "single", "title": "Amaliyot uchun haq toʻlanadimi?", "options": ["Ha", "Yoʻq"]}, {"id": "q07", "type": "single", "title": "Bitirgach shu korxonada ishlashni xohlaysizmi?", "options": ["Ha", "Yoʻq", "Bilmayman"]}, {"id": "q08", "type": "textarea", "title": "Amaliyotdagi muammolar va takliflar"}]}}];
+var TEMPLATES = [{"nomi": "Oʻqituvchilar faoliyatini baholash", "izoh": "Dars jadvali asosida: oʻquvchi kamida 5 oʻqituvchini 5 mezon boʻyicha baholaydi (anonim)", "survey": {"nomi": "Oʻqituvchilar faoliyatini baholash", "tavsif": "Oʻqituvchilaringizni xolis baholang. Soʻrovnoma toʻliq anonim: ism soʻralmaydi, guruhingiz saqlanmaydi.", "turi": "oqituvchi", "holati": "qoralama", "savollar": [], "sozlama": {"min": 5, "yuklama": [], "mezonlar": ["Mavzuni tushunarli tushuntiradi", "Darsga tayyorlanib keladi va vaqtga rioya qiladi", "Amaliy misollar va zamonaviy usullardan foydalanadi", "Baholashda adolatli", "Oʻquvchilarga hurmat bilan munosabatda boʻladi"]}}}, {"nomi": "Bitiruvchilarning kelajak rejalari", "izoh": "OTM, xorij yoki shu yerda ishlash — shartli boʻlimlar bilan (shaxsiy)", "survey": {"nomi": "Bitiruvchilarning kelajak rejalari", "tavsif": "Texnikumdan keyingi rejalaringizni bilish va ularni amalga oshirishda yordam berish uchun soʻrovnoma. 5–7 daqiqa vaqt oladi.", "turi": "shaxsiy", "holati": "faol", "sozlama": {"telefon": true, "guruhlar": []}, "savollar": [{"id": "q02", "type": "section", "title": "Asosiy reja", "hint": ""}, {"id": "q01", "type": "single", "title": "Texnikumni tamomlaganingizdan soʻng asosiy rejangiz qaysi?", "required": true, "options": ["OTMda oʻqishni davom ettirish", "Xorijga ketish (oʻqish yoki ishlash)", "Shu yerda ishlash, oʻzini band qilish yoki tadbirkorlik", "Hali aniq maqsadim yoʻq"], "other": true}, {"id": "q03", "type": "section", "title": "Oliy taʼlimga kirish", "hint": "OTMga kirmoqchi boʻlganlar uchun", "cond": {"q": "q01", "v": ["OTMda oʻqishni davom ettirish"]}}, {"id": "q04", "type": "text", "title": "1-tanlov: qaysi OTM va yoʻnalishga hujjat topshirasiz?", "hint": "OTM va yoʻnalish nomini toʻliq yozing", "required": true}, {"id": "q05", "type": "text", "title": "2-tanlov: OTM va yoʻnalish"}, {"id": "q06", "type": "single", "title": "Taʼlim shakli", "options": ["Kunduzgi", "Sirtqi", "Kechki"]}, {"id": "q07", "type": "single", "title": "Tanlagan yoʻnalishingiz texnikumdagi mutaxassisligingizga mosmi?", "options": ["Ha, mutaxassisligim boʻyicha", "Yoʻq, boshqa yoʻnalish"]}, {"id": "q08", "type": "multi", "title": "OTMga kirish uchun qanday sertifikatlaringiz bor?", "options": ["Milliy sertifikat (fan)", "IELTS / CEFR (til)", "Olimpiada yoki kasbiy sertifikat", "Hozircha sertifikat yoʻq"]}, {"id": "q09", "type": "text", "title": "Sertifikat(lar)ingiz fani va darajasi / balli", "hint": "Masalan: Matematika – B, IELTS 6.0"}, {"id": "q10", "type": "multi", "title": "Kirish imtihonlariga qayerda tayyorlanyapsiz?", "options": ["Oʻquv markazida", "Repetitor bilan", "Mustaqil / onlayn", "Texnikumdagi qoʻshimcha darslarda", "Hali tayyorlanmayapman"]}, {"id": "q11", "type": "single", "title": "Qancha vaqtdan beri tayyorlanyapsiz?", "options": ["Hali boshlamaganman", "3 oydan kam", "3–6 oy", "6–12 oy", "1 yildan ortiq"]}, {"id": "q12", "type": "single", "title": "Davlat grantiga kira olmasangiz, qanday yoʻl tutasiz?", "options": ["Oila mablagʻi hisobidan kontraktda oʻqiyman", "Taʼlim krediti hisobidan oʻqiyman", "Ishlab, sirtqi yoki kechki shaklda oʻqiyman", "Bir yil tayyorlanib, qayta topshiraman", "Hali bilmayman"]}, {"id": "qkira", "type": "single", "title": "OTMga kira olmasangiz, nima qilasiz?", "required": true, "options": ["Xorijga ketaman", "Shu yerda ishlayman yoki oʻzimni band qilaman", "Hali aniq oʻylab koʻrmadim"], "hint": "Tanlovingizga qarab keyingi savollar ochiladi"}, {"id": "q13", "type": "section", "title": "Xorijga ketish", "hint": "Xorijga ketmoqchi boʻlganlar uchun", "cond": [{"q": "q01", "v": ["Xorijga ketish (oʻqish yoki ishlash)"]}, {"q": "qkira", "v": ["Xorijga ketaman"]}]}, {"id": "q14", "type": "text", "title": "Qaysi davlatga ketmoqchisiz?", "required": true}, {"id": "q15", "type": "multi", "title": "Qanday maqsadda?", "options": ["Oʻqish", "Mutaxassisligim boʻyicha ishlash", "Mavsumiy ishlar", "Boshqa sohada ishlash"]}, {"id": "q16", "type": "single", "title": "Xorijga qanday yoʻl bilan ketishni rejalashtiryapsiz?", "options": ["Tashqi mehnat migratsiyasi agentligi (davlat dasturlari) orqali", "Xorijiy OTMga qabul yoki grant orqali", "Litsenziyaga ega xususiy agentlik orqali", "Qarindosh yoki tanishlar orqali", "Hali bilmayman, maslahat kerak"]}, {"id": "q17", "type": "text", "title": "Qaysi chet tilini oʻrganyapsiz?"}, {"id": "q18", "type": "single", "title": "Til darajangiz", "options": ["Boshlangʻich (A1–A2)", "Oʻrta (B1)", "Yuqori (B2 va undan yuqori)", "Umuman bilmayman"]}, {"id": "q19", "type": "text", "title": "Til sertifikatingiz bormi? Qaysi va qanday daraja?", "hint": "IELTS, TOPIK, JLPT, Goethe, TORFL va b."}, {"id": "q20", "type": "single", "title": "Tilga qancha vaqtdan beri tayyorlanyapsiz?", "options": ["Hali boshlamaganman", "3 oydan kam", "3–6 oy", "6–12 oy", "1 yildan ortiq"]}, {"id": "q21", "type": "multi", "title": "Xorijga ketish uchun hozir nimalar tayyor?", "options": ["Xorijga chiqish pasporti", "Til sertifikati", "Kasbiy sertifikat / malaka hujjati", "Ish beruvchidan taklif yoki shartnoma", "OTMdan qabul xati", "Hali hech narsa tayyor emas"]}, {"id": "q22", "type": "text", "title": "Xorijda qaysi kasb yoki sohada ishlamoqchi / oʻqimoqchisiz?"}, {"id": "q23", "type": "section", "title": "Shu yerda qolib ishlash", "hint": "Oʻzbekistonda qoladiganlar uchun", "cond": [{"q": "q01", "v": ["Shu yerda ishlash, oʻzini band qilish yoki tadbirkorlik"]}, {"q": "qkira", "v": ["Shu yerda ishlayman yoki oʻzimni band qilaman"]}]}, {"id": "q24", "type": "single", "title": "Qanday faoliyat bilan shugʻullanmoqchisiz?", "required": true, "options": ["Mutaxassisligim boʻyicha ishga joylashaman", "Boshqa sohada ishga joylashaman", "Oʻzimni oʻzim band qilaman", "Oʻz biznesimni ochaman (tadbirkorlik)", "Oilaviy ishda yoki ustoz yonida ishlayman"]}, {"id": "q25", "type": "single", "title": "Ish joyingiz aniqmi?", "options": ["Ha, aniq", "Yoʻq, ishga joylashishga yordam kerak"]}, {"id": "q26", "type": "text", "title": "Ish joyingiz: tashkilot nomi va lavozim", "cond": {"q": "q25", "v": ["Ha, aniq"]}}, {"id": "q27", "type": "text", "title": "Qaysi hudud yoki tashkilotda ishlashni xohlaysiz?", "cond": {"q": "q25", "v": ["Yoʻq, ishga joylashishga yordam kerak"]}}, {"id": "q28", "type": "single", "title": "Amaliyot oʻtagan joyingizdan ishga taklif oldingizmi?", "options": ["Ha", "Yoʻq"]}, {"id": "q29", "type": "single", "title": "Qanday oylik maoshni kutasiz?", "options": ["3 mln soʻmgacha", "3–5 mln soʻm", "5–7 mln soʻm", "7 mln soʻmdan yuqori"]}, {"id": "q30", "type": "multi", "title": "Qaysi yoʻnalishda oʻzingizni band qilmoqchi / tadbirkorlik qilmoqchisiz?", "cond": {"q": "q24", "v": ["Oʻzimni oʻzim band qilaman", "Oʻz biznesimni ochaman (tadbirkorlik)"]}, "options": ["Savdo-sotiq", "Chorvachilik / parrandachilik", "Issiqxona, bogʻdorchilik", "Xizmat koʻrsatish (taʼmirlash, tikuvchilik)", "IT, dizayn, frilans", "Ishlab chiqarish (sex, ustaxona)"], "other": true}, {"id": "q31", "type": "single", "title": "Oʻzini oʻzi band qiluvchi sifatida roʻyxatdan oʻtish tartibini bilasizmi?", "cond": {"q": "q24", "v": ["Oʻzimni oʻzim band qilaman", "Oʻz biznesimni ochaman (tadbirkorlik)"]}, "options": ["Ha", "Yoʻq"]}, {"id": "q32", "type": "single", "title": "Faoliyatni boshlash uchun mablagʻni qayerdan olasiz?", "cond": {"q": "q24", "v": ["Oʻzimni oʻzim band qilaman", "Oʻz biznesimni ochaman (tadbirkorlik)"]}, "options": ["Oʻzim yoki ota-onam mablagʻi", "Imtiyozli bank krediti", "Davlat subsidiyasi yoki grant", "Hali bilmayman"]}, {"id": "q33", "type": "number", "title": "Boshlash uchun qancha mablagʻ kerak? (soʻm)", "cond": {"q": "q24", "v": ["Oʻzimni oʻzim band qilaman", "Oʻz biznesimni ochaman (tadbirkorlik)"]}}, {"id": "q34", "type": "section", "title": "Yakuniy savol", "hint": ""}, {"id": "q35", "type": "textarea", "title": "Rejangizni amalga oshirishda nima toʻsqinlik qilmoqda va texnikum, mahalla yoki hokimlikdan qanday yordam kutasiz?"}]}}, {"nomi": "Taʼlim sifatidan qoniqish (oʻquvchilar)", "izoh": "Oʻqitish va sharoitlarni 1–5 shkalada baholash (anonim)", "survey": {"nomi": "Taʼlim sifatidan qoniqish (oʻquvchilar)", "tavsif": "Anonim soʻrovnoma. Javoblaringiz ism-familiyasiz saqlanadi va faqat taʼlim sifatini yaxshilash uchun ishlatiladi.", "turi": "anonim", "holati": "qoralama", "sozlama": {"guruhSorash": true}, "savollar": [{"id": "q01", "type": "section", "title": "Oʻqitish sifati", "hint": "1 — juda yomon, 5 — aʼlo"}, {"id": "q02", "type": "scale", "title": "Mutaxassislik fanlari oʻqitilishi sifati", "max": 5, "minL": "Juda yomon", "maxL": "Aʼlo", "required": true}, {"id": "q03", "type": "scale", "title": "Umumtaʼlim fanlari oʻqitilishi sifati", "max": 5, "minL": "Juda yomon", "maxL": "Aʼlo", "required": true}, {"id": "q04", "type": "scale", "title": "Amaliy mashgʻulotlar va ustaxonalar jihozlanishi", "max": 5, "minL": "Juda yomon", "maxL": "Aʼlo", "required": true}, {"id": "q05", "type": "scale", "title": "Ishlab chiqarish amaliyoti (dual taʼlim) tashkil etilishi", "max": 5, "minL": "Juda yomon", "maxL": "Aʼlo", "required": true}, {"id": "q06", "type": "scale", "title": "Oʻqituvchilarning oʻquvchilarga munosabati", "max": 5, "minL": "Juda yomon", "maxL": "Aʼlo", "required": true}, {"id": "q07", "type": "section", "title": "Sharoitlar", "hint": ""}, {"id": "q08", "type": "scale", "title": "Oʻquv xonalari va kompyuterlar holati", "max": 5, "minL": "Juda yomon", "maxL": "Aʼlo", "required": true}, {"id": "q09", "type": "scale", "title": "Kutubxona va oʻquv adabiyotlari", "max": 5, "minL": "Juda yomon", "maxL": "Aʼlo", "required": true}, {"id": "q10", "type": "scale", "title": "Sanitariya-gigiena sharoitlari (hojatxona, ichimlik suvi)", "max": 5, "minL": "Juda yomon", "maxL": "Aʼlo", "required": true}, {"id": "q11", "type": "multi", "title": "Sizningcha, qaysi sohalarni birinchi navbatda yaxshilash kerak?", "options": ["Amaliy mashgʻulotlar", "Jihozlar va texnika", "Darsliklar", "Oʻqituvchilar malakasi", "Toʻgaraklar va boʻsh vaqt", "Ovqatlanish", "Ishga joylashishga koʻmak"], "other": true}, {"id": "q12", "type": "single", "title": "Texnikumni doʻstlaringizga tavsiya qilasizmi?", "required": true, "options": ["Albatta", "Ehtimol", "Yoʻq"]}, {"id": "q13", "type": "textarea", "title": "Taklif va fikrlaringiz"}]}}, {"nomi": "Dual taʼlim va amaliyot sifati", "izoh": "Korxonadagi amaliyot sifati (shaxsiy, telefonsiz)", "survey": {"nomi": "Dual taʼlim va amaliyot sifati", "tavsif": "Korxonadagi amaliyotingiz qanday oʻtayotganini bilish uchun.", "turi": "shaxsiy", "holati": "qoralama", "sozlama": {"telefon": false}, "savollar": [{"id": "q02", "type": "text", "title": "Amaliyot oʻtayotgan korxona nomi", "required": true}, {"id": "q01", "type": "single", "title": "Amaliyot joyingizda mutaxassisligingiz boʻyicha ish bajaryapsizmi?", "required": true, "options": ["Ha, toʻliq", "Qisman", "Yoʻq, boshqa ishlar"]}, {"id": "q03", "type": "text", "title": "Qanday ishlar bajaryapsiz?", "cond": {"q": "q01", "v": ["Qisman", "Yoʻq, boshqa ishlar"]}}, {"id": "q04", "type": "single", "title": "Korxonada sizga ustoz (mas'ul xodim) biriktirilganmi?", "options": ["Ha, doim yordam beradi", "Ha, lekin kam shugʻullanadi", "Yoʻq"]}, {"id": "q05", "type": "scale", "title": "Amaliyotdan olgan bilim va koʻnikmalaringizni baholang", "max": 5, "minL": "Hech narsa", "maxL": "Juda koʻp", "required": true}, {"id": "q06", "type": "single", "title": "Amaliyot uchun haq toʻlanadimi?", "options": ["Ha", "Yoʻq"]}, {"id": "q07", "type": "single", "title": "Bitirgach shu korxonada ishlashni xohlaysizmi?", "options": ["Ha", "Yoʻq", "Bilmayman"]}, {"id": "q08", "type": "textarea", "title": "Amaliyotdagi muammolar va takliflar"}]}}];
 var COLORS = ['#1f5fbf', '#e08a1e', '#8a4fd1', '#d64570', '#2aa0d8', '#7aa33a', '#14a38b', '#5b7083', '#c2185b', '#b8860b'];
 var TYPES = { single: 'Bitta javob', multi: 'Bir nechta javob', dropdown: 'Roʻyxatdan tanlash', text: 'Qisqa matn',
   textarea: 'Uzun matn', number: 'Son', scale: 'Baholash shkalasi', date: 'Sana', section: 'Boʻlim sarlavhasi' };
@@ -411,7 +417,7 @@ function pubHome() {
     pm.innerHTML = '<div class="slist">' + list.map(function (s) {
       return '<div class="card scard" data-id="' + esc(s.id) + '"><h3>' + esc(s.nomi) + '</h3>' +
         (s.tavsif ? '<div class="mut small" style="margin-bottom:8px">' + esc(s.tavsif) + '</div>' : '') +
-        '<div class="row small mut"><span class="pill ' + (s.turi === 'anonim' ? 'blue' : '') + '">' + (s.turi === 'anonim' ? 'Anonim' : 'Shaxsi tasdiqlanadi') + '</span><span>' + s.savollar + ' ta savol</span>' +
+        '<div class="row small mut"><span class="pill ' + (s.turi !== 'shaxsiy' ? 'blue' : '') + '">' + ({ anonim: 'Anonim', oqituvchi: 'Anonim · oʻqituvchilarni baholash' }[s.turi] || 'Shaxsi tasdiqlanadi') + '</span><span>' + (s.turi === 'oqituvchi' ? 'kamida 5 oʻqituvchi' : s.savollar + ' ta savol') + '</span>' +
         (s.tugash ? '<span>Muddat: ' + fmtDate(s.tugash) + ' gacha</span>' : '') + '</div></div>';
     }).join('') + '</div>' + footAdmin();
     $$('.scard', pm).forEach(function (c) { c.addEventListener('click', function () { pubSurvey(c.dataset.id); }); });
@@ -423,7 +429,7 @@ function pubSurvey(id) {
   var pm = pubShell('Yuklanmoqda…');
   run('pub_survey', id).then(function (s) {
     if (s.xato) { pubShell('Soʻrovnoma'); $('#pm').innerHTML = '<div class="card empty"><b>' + esc(s.xato) + '</b><a href="' + esc(APP.url || '') + '">Barcha soʻrovnomalar</a></div>'; return; }
-    fillSurvey(s, false);
+    if (s.turi === 'oqituvchi') fillTeacher(s, false); else fillSurvey(s, false);
   }).catch(function (e) { pm.innerHTML = '<div class="card">Xatolik: ' + esc(emsg(e)) + '</div>'; });
 }
 
@@ -658,8 +664,8 @@ function donutSVG(rows, total, size, center) {
     '<text x="' + r + '" y="' + (r + 2) + '" text-anchor="middle" style="fill:var(--ink);font-weight:700;font-size:' + Math.round(size * .17) + 'px">' + esc(c[0]) + '</text>' +
     '<text x="' + r + '" y="' + (r + size * .13) + '" text-anchor="middle" style="fill:var(--mut);font-size:' + Math.round(size * .075) + 'px">' + esc(c[1]) + '</text></svg>';
 }
-function donutBlock(rows, total, size) {
-  return '<div class="donut">' + donutSVG(rows, total, size) + '<div class="legend2">' + rows.map(function (x, i) {
+function donutBlock(rows, total, size, cl) {
+  return '<div class="donut">' + donutSVG(rows, total, size, cl ? [total, cl] : null) + '<div class="legend2">' + rows.map(function (x, i) {
     return '<div><i style="background:' + col(i) + '"></i><span>' + esc(x.l) + '</span><b>' + pct(x.v, total) + '% <span class="mut small" style="font-weight:400">(' + x.v + ')</span></b></div>';
   }).join('') + '</div></div>';
 }
@@ -825,7 +831,7 @@ function activityChart(days) {
 function surveyRow(s) {
   var cov = s.turi === 'shaxsiy' && s.auditoriya ? pct(s.javob, s.auditoriya) : null;
   return '<div class="survey-row" data-sid="' + esc(s.id) + '"><div><h4>' + esc(s.nomi) + '</h4><div class="meta">' + statusPill(s) +
-    '<span class="pill ' + (s.turi === 'anonim' ? 'blue' : '') + '">' + (s.turi === 'anonim' ? 'Anonim' : 'Shaxsiy') + '</span>' +
+    '<span class="pill ' + (s.turi !== 'shaxsiy' ? 'blue' : '') + '">' + ({ anonim: 'Anonim', oqituvchi: 'Oʻqituvchi bahosi' }[s.turi] || 'Shaxsiy') + '</span>' +
     '<span><b style="color:var(--ink)">' + s.javob + '</b> javob' + (cov !== null ? ' / ' + s.auditoriya : '') + '</span>' +
     (cov !== null ? '<span class="row" style="gap:6px"><span class="prog ' + (cov >= 80 ? 'ok' : cov < 40 ? 'warn' : '') + '" style="width:90px"><i style="width:' + cov + '%"></i></span>' + cov + '%</span>' : '') +
     '<span>' + s.savollar + ' savol</span>' + (s.tugash ? '<span>muddat: ' + fmtDate(s.tugash) + '</span>' : '') + '</div></div>' +
@@ -925,20 +931,59 @@ function builder(s, groups) {
     '<div class="card"><h3>Asosiy maʼlumotlar</h3><div class="fgrid">' +
       '<div><label class="fld">Soʻrovnoma nomi *</label><input type="text" id="bN" value="' + esc(s.nomi) + '" placeholder="Masalan: Bitiruvchilarning kelajak rejalari"></div>' +
       '<div><label class="fld">Qisqa tavsif (oʻquvchiga koʻrinadi)</label><textarea id="bD" style="min-height:60px">' + esc(s.tavsif) + '</textarea></div>' +
-      '<div class="fgrid two"><div><label class="fld">Turi</label><select id="bT"><option value="shaxsiy">Shaxsi tasdiqlanadi (oʻquvchilar bazasi + tugʻilgan sana)</option><option value="anonim">Anonim (ism soʻralmaydi)</option></select></div>' +
+      '<div class="fgrid two"><div><label class="fld">Turi</label><select id="bT"><option value="shaxsiy">Shaxsi tasdiqlanadi (oʻquvchilar bazasi + tugʻilgan sana)</option><option value="anonim">Anonim (ism soʻralmaydi)</option><option value="oqituvchi">Oʻqituvchilarni baholash (anonim, dars jadvali asosida)</option></select></div>' +
       '<div><label class="fld">Holati</label><select id="bS"><option value="qoralama">Qoralama</option><option value="faol">Faol (oʻquvchilarga ochiq)</option><option value="yopiq">Yopiq</option></select></div></div>' +
       '<div class="fgrid two"><div><label class="fld">Tugash sanasi (ixtiyoriy)</label><input type="date" id="bE" value="' + esc(s.sozlama.tugash || '') + '"></div>' +
       '<div id="bOpt" style="padding-top:22px"></div></div>' +
-      '<div><label class="fld">Kimlar uchun (auditoriya)</label><div class="row small" style="margin-bottom:8px"><a class="btn sec sm" data-g="all">Hammasi</a><a class="btn sec sm" data-g="2">2-bosqich</a><a class="btn sec sm" data-g="1">1-bosqich</a><a class="btn ghost sm" data-g="none">Tozalash</a><span class="mut" id="bGc"></span></div><div class="chips" id="bG"></div></div>' +
+      '<div id="bAud"><label class="fld">Kimlar uchun (auditoriya)</label><div class="row small" style="margin-bottom:8px"><a class="btn sec sm" data-g="all">Hammasi</a><a class="btn sec sm" data-g="2">2-bosqich</a><a class="btn sec sm" data-g="1">1-bosqich</a><a class="btn ghost sm" data-g="none">Tozalash</a><span class="mut" id="bGc"></span></div><div class="chips" id="bG"></div></div>' +
     '</div></div>' +
-    '<div class="card"><div class="row between" style="margin-bottom:12px"><h3 style="margin:0">Savollar</h3><span class="mut small" id="bQc"></span></div><div id="bQ"></div>' +
+    '<div class="card hidden" id="tCard"><h3>Oʻqituvchilarni baholash sozlamalari</h3><div class="fgrid">' +
+      '<div class="fgrid two"><div><label class="fld">Baholash mezonlari (har biri yangi qatorda, 1–5 ball)</label><textarea id="tMz" style="min-height:130px"></textarea></div>' +
+      '<div><label class="fld">Har bir oʻquvchi kamida nechta oʻqituvchini baholasin</label><input type="number" id="tMn" min="1" max="20" style="max-width:120px"><p class="mut small">Guruhda bundan kam oʻqituvchi boʻlsa — hammasini. Roʻyxat har bir oʻquvchiga tasodifiy tartibda chiqadi, shuning uchun har bir oʻqituvchi teng baho oladi.</p></div></div>' +
+      '<div><label class="fld">Oʻqituvchilar yuklamasi: Guruh · Oʻqituvchi · Fan</label><div class="row" style="margin-bottom:8px"><label class="btn sec sm" style="cursor:pointer">Excel’dan olish (dars jadvali yoki roʻyxat)<input type="file" id="tYf" accept=".xlsx,.xls,.csv" style="display:none"></label><span class="mut small">yoki pastda qoʻlda tahrirlang: har qatorda <code>guruh⇥oʻqituvchi⇥fan</code> (Excel’dan nusxa olib joylash mumkin)</span></div>' +
+      '<textarea id="tYt" style="min-height:160px;font-family:ui-monospace,Consolas,monospace;font-size:13px"></textarea><div id="tYs" style="margin-top:10px"></div></div>' +
+    '</div></div>' +
+    '<div class="card" id="bQcard"><div class="row between" style="margin-bottom:12px"><h3 style="margin:0">Savollar</h3><span class="mut small" id="bQc"></span></div><div id="bQ"></div>' +
       '<div class="row"><button class="btn sec" id="aq">+ Savol qoʻshish</button><button class="btn ghost" id="as">+ Boʻlim qoʻshish</button></div></div>' +
     '<div class="sticky row end noprint"><span class="mut small grow" id="bMsg"></span><button class="btn sec" id="pv2">Koʻrib chiqish</button><button class="btn lg" id="sv2">Saqlash</button></div>';
   $('#bT').value = s.turi || 'shaxsiy'; $('#bS').value = s.holati || 'qoralama';
   var sel = (s.sozlama.guruhlar || []).slice();
 
+  function tMode() {
+    var on = $('#bT').value === 'oqituvchi';
+    ['bAud', 'bQcard'].forEach(function (id) { $('#' + id).classList.toggle('hidden', on); });
+    $('#tCard').classList.toggle('hidden', !on);
+  }
+  $('#tMz').value = (s.sozlama.mezonlar || DEF_MEZON).join('\n'); $('#tMn').value = s.sozlama.min || 5;
+  $('#tYt').value = yuklamaToText(s.sozlama.yuklama || []);
+  function tSum() {
+    var y = textToYuklama($('#tYt').value), G = yuklamaGroups(y), mn = Number($('#tMn').value) || 5, tch = {};
+    y.forEach(function (r) { tch[r.o] = 1; });
+    $('#tYs').innerHTML = y.length ? '<div class="info"><b>' + G.length + '</b> ta guruh · <b>' + Object.keys(tch).length + '</b> nafar oʻqituvchi · ' + y.length + ' ta yozuv</div><div class="chips" style="margin-top:8px">' +
+      G.map(function (g) { var n = g.oqituvchilar.length; return '<span class="chip' + (n < mn ? '' : ' on') + '" title="' + esc(g.oqituvchilar.map(function (t) { return t.o; }).join(', ')) + '">' + esc(g.guruh) + ' · ' + n + '</span>'; }).join('') + '</div>' +
+      (G.some(function (g) { return g.oqituvchilar.length < mn; }) ? '<p class="mut small">Oq rangdagi guruhlarda oʻqituvchilar ' + mn + ' tadan kam — u yerda oʻquvchi hammasini baholaydi.</p>' : '')
+      : '<div class="warnbox">Yuklama boʻsh. Dars jadvali Excel faylini tanlang.</div>';
+  }
+  $('#tYt').addEventListener('input', tSum); $('#tMn').addEventListener('input', tSum);
+  $('#tYf').addEventListener('change', function () {
+    var f = this.files[0]; if (!f) return;
+    if (!window.XLSX) { toast('Excel kutubxonasi yuklanmadi — maʼlumotni nusxa olib joylang'); return; }
+    var rd = new FileReader();
+    rd.onload = function () {
+      try {
+        var wb = XLSX.read(new Uint8Array(rd.result), { type: 'array', cellDates: true });
+        var res = parseYuklama(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: false, defval: '' }));
+        if (!res.list.length) { toast('Fayldan oʻqituvchilar topilmadi'); return; }
+        $('#tYt').value = yuklamaToText(res.list); tSum(); dirty = true;
+        toast(res.list.length + ' ta yozuv olindi (' + res.tur + ')' + (res.skip.length ? '. Chiqarib tashlandi: ' + res.skip.join(', ') : ''));
+      } catch (e) { toast('Faylni oʻqib boʻlmadi: ' + emsg(e)); }
+    };
+    rd.readAsArrayBuffer(f);
+  });
+  tSum();
   function drawOpt() {
     var t = $('#bT').value;
+    tMode(); if (t === 'oqituvchi') { $('#bOpt').innerHTML = ''; return; }
     $('#bOpt').innerHTML = t === 'shaxsiy'
       ? '<label class="chk"><input type="checkbox" id="oTel"' + (s.sozlama.telefon !== false ? ' checked' : '') + '>Telefon raqami soʻralsin</label>'
       : '<label class="chk"><input type="checkbox" id="oGr"' + (s.sozlama.guruhSorash ? ' checked' : '') + '>Guruh soʻralsin (guruhlar kesimida tahlil uchun)</label>';
@@ -1075,10 +1120,21 @@ function builder(s, groups) {
     readOpt();
     s.nomi = $('#bN').value.trim(); s.tavsif = $('#bD').value.trim(); s.turi = $('#bT').value; s.holati = $('#bS').value;
     s.sozlama.tugash = $('#bE').value; s.sozlama.guruhlar = sel.length === groups.length ? [] : sel.slice();
+    if (s.turi === 'oqituvchi') {
+      s.sozlama.mezonlar = $('#tMz').value.split('\n').map(function (x) { return x.trim(); }).filter(String);
+      s.sozlama.min = Math.max(1, Number($('#tMn').value) || 5);
+      s.sozlama.yuklama = textToYuklama($('#tYt').value); s.sozlama.guruhlar = []; s.savollar = [];
+    }
     return s;
   }
   function check() {
     if (!s.nomi) return 'Soʻrovnoma nomini kiriting.';
+    if (s.turi === 'oqituvchi') {
+      if (!s.sozlama.mezonlar.length) return 'Kamida bitta baholash mezonini yozing.';
+      if (s.sozlama.mezonlar.length > 10) return 'Mezonlar 10 tadan oshmasin.';
+      if (!s.sozlama.yuklama.length) return 'Oʻqituvchilar yuklamasini kiriting (dars jadvalidan oling).';
+      return '';
+    }
     if (!s.savollar.length) return 'Kamida bitta savol qoʻshing.';
     for (var i = 0; i < s.savollar.length; i++) {
       var q = s.savollar[i];
@@ -1100,7 +1156,9 @@ function builder(s, groups) {
   function preview() {
     gather();
     var m = modal('<div class="modal-head"><h3 style="margin:0">Koʻrib chiqish: ' + esc(s.nomi || 'Nomsiz') + '</h3><button class="x" data-close>×</button></div><div id="pvh" style="background:var(--bg);border-radius:10px;padding:12px"></div>', true);
-    var ps = JSON.parse(JSON.stringify(s)); ps.guruhlar = groups.filter(function (g) { return !sel.length || sel.indexOf(g.guruh) >= 0; });
+    var ps = JSON.parse(JSON.stringify(s));
+    if (ps.turi === 'oqituvchi') { ps.guruhlar = yuklamaGroups(ps.sozlama.yuklama); fillTeacher(ps, true, $('#pvh', m)); return; }
+    ps.guruhlar = groups.filter(function (g) { return !sel.length || sel.indexOf(g.guruh) >= 0; });
     fillSurvey(ps, true, $('#pvh', m));
   }
   function bindTop() { $('#sv').addEventListener('click', save); $('#pv').addEventListener('click', preview); }
@@ -1110,7 +1168,7 @@ function builder(s, groups) {
 
 /* --- Natijalar va tahlil --- */
 function pgResults(id) {
-  A('adm_results', id).then(function (r) { results(r); }).catch(fail);
+  A('adm_results', id).then(function (r) { if (r.survey.turi === 'oqituvchi') resultsTeacher(r); else results(r); }).catch(fail);
 }
 function results(R) {
   var s = R.survey, all = R.javoblar, aud = R.auditoriya;
@@ -1448,6 +1506,290 @@ function results(R) {
     XLSX.writeFile(wb, fname() + '.xlsx');
   }
   draw();
+}
+
+/* ===================== O'QITUVCHILARNI BAHOLASH ===================== */
+var MIN_K = 5; // anonimlik chegarasi: bundan kam baho olgan o'qituvchi natijasi ko'rsatilmaydi
+var DEF_MEZON = ['Mavzuni tushunarli tushuntiradi', 'Darsga tayyorlanib keladi va vaqtga rioya qiladi', 'Amaliy misollar va zamonaviy usullardan foydalanadi', 'Baholashda adolatli', 'Oʻquvchilarga hurmat bilan munosabatda boʻladi'];
+var JUNK_T = /^(dual|vakant|korxona)|korxona|vakant|ustoz \d|^\d+$/i;
+
+function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function cleanName(x) { return String(x === undefined || x === null ? '' : x).replace(/\s+/g, ' ').trim(); }
+/* Yuklama: [{g, o, f}] -> guruhlar bo'yicha */
+function yuklamaGroups(y) {
+  var m = {};
+  (y || []).forEach(function (r) {
+    var g = m[r.g] || (m[r.g] = {});
+    var t = g[r.o] || (g[r.o] = []);
+    if (r.f && t.indexOf(r.f) < 0) t.push(r.f);
+  });
+  return Object.keys(m).sort(function (a, b) { return a.localeCompare(b, undefined, { numeric: true }); }).map(function (g) {
+    return { guruh: g, oqituvchilar: Object.keys(m[g]).sort().map(function (o) { return { o: o, f: m[g][o] }; }) };
+  });
+}
+/* Excel: oddiy ro'yxat (Guruh | O'qituvchi | Fan) yoki dars jadvali (guruh ustunlari: fan + o'qituvchi) */
+function parseYuklama(aoa) {
+  aoa = aoa.map(function (r) { return (r || []).map(function (c) { return c instanceof Date ? '' : cleanName(c); }); });
+  var out = [], skip = {};
+  function add(g, o, f) {
+    g = cleanName(g); f = cleanName(f);
+    String(o || '').split('|').forEach(function (t) {
+      t = cleanName(t); if (!g || !t) return;
+      if (JUNK_T.test(t)) { skip[t] = 1; return; }
+      out.push({ g: g, o: t, f: f });
+    });
+  }
+  // 1) oddiy ro'yxat
+  for (var h = 0; h < Math.min(aoa.length, 10); h++) {
+    var hd = aoa[h].map(normH), gi = -1, oi = -1, fi = -1;
+    hd.forEach(function (x, i) {
+      if (gi < 0 && /guruh|gurux/.test(x)) gi = i;
+      else if (oi < 0 && /oqituvchi|fish|fio|ustoz/.test(x)) oi = i;
+      else if (fi < 0 && /fan|predmet/.test(x)) fi = i;
+    });
+    if (gi >= 0 && oi >= 0) {
+      aoa.slice(h + 1).forEach(function (r) { add(r[gi], r[oi], fi >= 0 ? r[fi] : ''); });
+      return { list: dedupe(out), skip: Object.keys(skip), tur: 'roʻyxat' };
+    }
+  }
+  // 2) dars jadvali
+  var best = -1, cols = [];
+  for (var r = 0; r < Math.min(aoa.length, 15); r++) {
+    var c = []; aoa[r].forEach(function (v, i) { if (/^\d{1,3}(\/\d{1,2})?$/.test(v) && i > 0) c.push(i); });
+    if (c.length >= 3 && c.length > cols.length) { cols = c; best = r; }
+  }
+  if (best >= 0) {
+    cols.forEach(function (ci) {
+      var g = aoa[best][ci];
+      aoa.slice(best + 1).forEach(function (row) { var f = row[ci], o = row[ci + 1]; if (f && o) add(g, o, f); });
+    });
+    return { list: dedupe(out), skip: Object.keys(skip), tur: 'dars jadvali' };
+  }
+  // 3) sarlavhasiz: Guruh, O'qituvchi, Fan
+  aoa.forEach(function (r) { if (r.length >= 2) add(r[0], r[1], r[2]); });
+  return { list: dedupe(out), skip: Object.keys(skip), tur: 'ustunlar tartibi' };
+}
+function dedupe(list) { var seen = {}; return list.filter(function (r) { var k = r.g + '\u0001' + r.o + '\u0001' + r.f; if (seen[k]) return false; seen[k] = 1; return true; }); }
+function yuklamaToText(y) { return (y || []).map(function (r) { return [r.g, r.o, r.f].join('\t'); }).join('\n'); }
+function textToYuklama(t) {
+  return dedupe(String(t || '').split(/\r?\n/).map(function (l) { var p = l.split(/\t|;/); return { g: cleanName(p[0]), o: cleanName(p[1]), f: cleanName(p[2]) }; }).filter(function (r) { return r.g && r.o; }));
+}
+
+/* --- O'quvchi sahifasi --- */
+function fillTeacher(s, preview, host) {
+  var pm = host || pubShell(s.nomi, s.tavsif);
+  var mez = (s.sozlama && s.sozlama.mezonlar) || DEF_MEZON, minN = Number(s.sozlama && s.sozlama.min) || 5;
+  var groups = s.guruhlar || [], st = { g: null, list: [], r: {} };
+  pm.innerHTML = (preview ? '<div class="preview-banner">Koʻrib chiqish rejimi — javoblar saqlanmaydi</div>' : '') +
+    '<div class="card" style="border-left:4px solid var(--ok)"><h3 style="margin-bottom:6px">🔒 Bu soʻrovnoma toʻliq anonim</h3><div class="small" style="line-height:1.6">' +
+    '• Ism-familiyangiz <b>soʻralmaydi</b>.<br>• Guruhingiz faqat oʻqituvchilaringiz roʻyxatini chiqarish uchun kerak — u <b>saqlanmaydi</b>.<br>' +
+    '• Oʻqituvchi natijalari faqat umumlashgan holda, kamida ' + MIN_K + ' ta baho toʻplanganda koʻrsatiladi. Kim qanday baho berganini hech kim bila olmaydi.</div></div>' +
+    '<div class="card"><h3>Guruhingizni tanlang</h3><select id="tG"><option value="">— Guruhni tanlang —</option>' + groups.map(function (g) { return '<option value="' + esc(g.guruh) + '">' + esc(g.guruh) + '-guruh</option>'; }).join('') + '</select></div>' +
+    '<div id="tL"></div>' +
+    '<div class="card hidden" id="tU"><h3>Umumiy taklif va fikrlaringiz <span class="mut small" style="font-weight:400">(ixtiyoriy)</span></h3><textarea id="tUm" placeholder="Darslar, oʻqituvchilar yoki taʼlim sifati haqida"></textarea></div>' +
+    '<div class="sticky row between hidden" id="tB" style="padding:12px 0"><span id="tP" class="small"></span><button class="btn lg" id="tS">Yuborish</button></div>' +
+    '<section id="tD" class="hidden"><div class="card done"><div class="ic">✓</div><h2>Rahmat!</h2><p class="mut">Baholaringiz anonim tarzda qabul qilindi. Sahifani yopishingiz mumkin.</p></div></section>';
+  function need() { return Math.min(minN, st.list.length); }
+  function doneCount() { return Object.keys(st.r).filter(function (k) { var x = st.r[k]; return !x.skip && x.m.every(function (v) { return v > 0; }); }).length; }
+  function progress() {
+    var d = doneCount(), n = need();
+    $('#tP', pm).innerHTML = '<b>' + d + '</b> ta oʻqituvchi baholandi' + (d < n ? ' · yana kamida <b>' + (n - d) + '</b> ta' : ' ✓');
+    $('#tS', pm).disabled = d < n;
+  }
+  function draw() {
+    $('#tL', pm).innerHTML = '<div class="card"><h3 style="margin-bottom:4px">Oʻqituvchilaringizni baholang</h3><p class="mut small" style="margin:0 0 4px">Kamida <b>' + need() + '</b> nafarini baholang (hammasini baholasangiz yanada yaxshi). Roʻyxat har kimga tasodifiy tartibda chiqadi. 1 — juda yomon, 5 — aʼlo.</p></div>' +
+      st.list.map(function (t, i) {
+        var r = st.r[i], full = r && !r.skip && r.m.every(function (v) { return v > 0; });
+        return '<div class="card tcard' + (full ? ' ok' : '') + (r && r.skip ? ' skip' : '') + '" data-i="' + i + '"><div class="row between" style="flex-wrap:nowrap;align-items:flex-start">' +
+          '<div><b style="font-size:16px">' + esc(t.o) + '</b>' + (full ? ' <span class="tag">✓ baholandi</span>' : '') + '<div class="mut small">' + esc(t.f.join(' · ')) + '</div></div>' +
+          '<div class="row" style="flex:none">' + (r && !r.skip ? '' : '<button class="btn ' + (r && r.skip ? 'sec' : '') + ' sm" data-a="open">' + (r && r.skip ? 'Qaytarish' : 'Baholash') + '</button>') +
+          (!r ? '<button class="btn ghost sm" data-a="skip" title="Bu oʻqituvchi menga dars oʻtmaydi">Dars oʻtmaydi</button>' : '') + '</div></div>' +
+          (r && !r.skip ? '<div class="tq">' + mez.map(function (mz, k) {
+            return '<div class="q" style="margin:12px 0 0"><span class="qt" style="font-weight:500;font-size:14px">' + (k + 1) + '. ' + esc(mz) + '</span><div class="scale">' +
+              [1, 2, 3, 4, 5].map(function (v) { return '<label><input type="radio" name="t' + i + '_' + k + '" value="' + v + '"' + (r.m[k] === v ? ' checked' : '') + '>' + v + '</label>'; }).join('') + '</div></div>';
+          }).join('') + '<input type="text" class="other" data-iz="' + i + '" placeholder="Izoh (ixtiyoriy)" value="' + esc(r.izoh || '') + '" style="margin-top:12px">' +
+          '<div style="margin-top:8px"><a class="btn ghost sm" data-a="clear">Bahoni bekor qilish</a></div></div>' : '') + '</div>';
+      }).join('');
+    $('#tU', pm).classList.remove('hidden'); $('#tB', pm).classList.remove('hidden');
+    progress();
+  }
+  $('#tG', pm).addEventListener('change', function () {
+    var g = groups.filter(function (x) { return x.guruh === this.value; }, this)[0];
+    st.g = g ? g.guruh : null; st.r = {}; st.list = g ? shuffle(g.oqituvchilar) : [];
+    if (!g) { $('#tL', pm).innerHTML = ''; $('#tU', pm).classList.add('hidden'); $('#tB', pm).classList.add('hidden'); return; }
+    draw();
+  });
+  $('#tL', pm).addEventListener('click', function (e) {
+    var b = e.target.closest('[data-a]'); if (!b) return;
+    var i = Number(b.closest('[data-i]').dataset.i), a = b.dataset.a;
+    if (a === 'open') st.r[i] = { m: mez.map(function () { return 0; }), izoh: '' };
+    else if (a === 'skip') st.r[i] = { skip: true };
+    else if (a === 'clear') delete st.r[i];
+    draw();
+    var c = $('[data-i="' + i + '"]', pm); if (c && a === 'open') c.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  $('#tL', pm).addEventListener('change', function (e) {
+    var t = e.target; if (t.type !== 'radio') return;
+    var p = t.name.slice(1).split('_'), i = Number(p[0]), k = Number(p[1]);
+    st.r[i].m[k] = Number(t.value);
+    var card = t.closest('.tcard'), full = st.r[i].m.every(function (v) { return v > 0; });
+    card.classList.toggle('ok', full); progress();
+  });
+  $('#tL', pm).addEventListener('input', function (e) { var t = e.target; if (t.dataset.iz !== undefined) st.r[Number(t.dataset.iz)].izoh = t.value; });
+  $('#tS', pm).addEventListener('click', function () {
+    var bah = [];
+    Object.keys(st.r).forEach(function (k) { var r = st.r[k]; if (!r.skip && r.m.every(function (v) { return v > 0; })) bah.push({ o: st.list[k].o, m: r.m, izoh: (r.izoh || '').trim() }); });
+    if (bah.length < need()) { toast('Kamida ' + need() + ' ta oʻqituvchini toʻliq baholang'); return; }
+    if (preview) { $('#tD', pm).classList.remove('hidden'); return; }
+    var btn = this; btn.disabled = true; btn.textContent = 'Yuborilmoqda…';
+    run('pub_submit', { sid: s.id, guruh: st.g, baholar: bah, umumiy: $('#tUm', pm).value.trim() }).then(function (r) {
+      if (!r.ok) { btn.disabled = false; btn.textContent = 'Yuborish'; toast(r.xato); return; }
+      ['tL', 'tU', 'tB'].forEach(function (x) { $('#' + x, pm).classList.add('hidden'); });
+      $$('.card', pm).forEach(function (c) { if (!c.closest('#tD')) c.classList.add('hidden'); });
+      $('#tD', pm).classList.remove('hidden'); window.scrollTo(0, 0);
+    }).catch(function (e) { btn.disabled = false; btn.textContent = 'Yuborish'; toast('Xatolik: ' + emsg(e)); });
+  });
+}
+
+/* --- Natijalar --- */
+function teacherStats(R) {
+  var s = R.survey, mez = s.sozlama.mezonlar || DEF_MEZON, M = {}, umumiy = [];
+  var fanOf = {}; (s.sozlama.yuklama || []).forEach(function (r) { (fanOf[r.o] = fanOf[r.o] || {})[r.f] = 1; });
+  Object.keys(fanOf).forEach(function (o) { M[o] = { o: o, f: Object.keys(fanOf[o]), n: 0, sum: mez.map(function () { return 0; }), dist: [0, 0, 0, 0, 0], izoh: [] }; });
+  var nb = 0;
+  R.javoblar.forEach(function (j) {
+    (j.javob.baholar || []).forEach(function (b) {
+      var t = M[b.o] || (M[b.o] = { o: b.o, f: [], n: 0, sum: mez.map(function () { return 0; }), dist: [0, 0, 0, 0, 0], izoh: [] });
+      t.n++; nb++;
+      (b.m || []).forEach(function (v, k) { v = Number(v); if (k < mez.length && v >= 1 && v <= 5) { t.sum[k] += v; t.dist[v - 1]++; } });
+      if (b.izoh) t.izoh.push(b.izoh);
+    });
+    if (j.javob.umumiy) umumiy.push(j.javob.umumiy);
+  });
+  var list = Object.keys(M).map(function (k) {
+    var t = M[k]; t.avg = t.sum.map(function (x) { return t.n ? x / t.n : 0; });
+    t.ind = t.n ? t.avg.reduce(function (a, b) { return a + b; }, 0) / mez.length : 0; t.ok = t.n >= MIN_K; t.izoh = shuffle(t.izoh); return t;
+  });
+  var shown = list.filter(function (t) { return t.ok; });
+  var crit = mez.map(function (m, k) { var s1 = 0, n1 = 0; shown.forEach(function (t) { s1 += t.sum[k]; n1 += t.n; }); return { l: m, v: n1 ? s1 / n1 : 0 }; });
+  var dist = [0, 0, 0, 0, 0]; shown.forEach(function (t) { t.dist.forEach(function (v, i) { dist[i] += v; }); });
+  return { mez: mez, list: list, shown: shown, crit: crit, dist: dist, nb: nb, umumiy: shuffle(umumiy) };
+}
+function tbars(rows, total) {
+  return '<div class="bars">' + rows.map(function (r, i) {
+    return '<div class="bar"><div class="bl"><span>' + esc(r.l) + '</span><span><b style="color:var(--ink)">' + r.v + '</b> · ' + pct(r.v, total) + '%</span></div><div class="bt"><i style="width:' + pct(r.v, total) + '%;background:' + col(i) + '"></i></div></div>';
+  }).join('') + '</div>';
+}
+function heatCell(v) { if (!v) return '<td class="num mut">—</td>'; var c = v >= 4.5 ? 'var(--ok)' : v >= 4 ? 'var(--acc)' : v >= 3.5 ? 'var(--c3)' : 'var(--err)'; return '<td class="num"><b style="color:' + c + '">' + v.toFixed(2) + '</b></td>'; }
+function resultsTeacher(R) {
+  var s = R.survey, T = teacherStats(R), tab = 'infografika', q = '', fan = '';
+  var avgAll = T.shown.length ? T.shown.reduce(function (a, t) { return a + t.ind * t.n; }, 0) / T.shown.reduce(function (a, t) { return a + t.n; }, 0) : 0;
+  setTop(s.nomi, '<button class="btn sec" id="rL">Havola / QR</button><button class="btn sec" id="rX">Excel yuklab olish</button><button class="btn sec" id="rP">Rasmiy hisobot</button><button class="btn" id="rE">Tahrirlash</button>');
+  $('#rL').addEventListener('click', function () { linkModal(s); });
+  $('#rE').addEventListener('click', function () { adminShell('builder', s.id); });
+  $('#rX').addEventListener('click', function () { teacherExcel(s, T); });
+  $('#rP').addEventListener('click', function () { teacherReport(s, T, R); });
+  var fans = {}; T.list.forEach(function (t) { t.f.forEach(function (f) { fans[f] = 1; }); });
+  $('#ct').innerHTML = '<div class="row" style="margin:-6px 0 14px;gap:8px">' + statusPill({ holati: s.holati }) + '<span class="pill blue">Oʻqituvchilarni baholash · anonim</span><span class="mut small">Natija kamida ' + MIN_K + ' ta baho olgan oʻqituvchilar uchun koʻrsatiladi</span></div>' +
+    '<div class="kpis">' + kpi('Ishtirokchilar', R.javoblar.length, 'anonim javob') + kpi('Jami baholar', T.nb, 'oʻqituvchi × oʻquvchi') +
+    kpi('Oʻqituvchilar', T.shown.length + ' / ' + T.list.length, 'natijasi koʻrinadi') + kpi('Oʻrtacha indeks', avgAll ? avgAll.toFixed(2) : '—', '5 balldan') +
+    kpi('Kam baho olgan', T.list.length - T.shown.length, MIN_K + ' tadan kam') + '</div>' +
+    '<div class="tabs" id="rT"><a data-t="infografika" class="on">Infografika</a><a data-t="reyting">Reyting</a><a data-t="mezon">Mezonlar</a><a data-t="izoh">Izohlar</a></div><div id="rB"></div>';
+  $$('#rT a').forEach(function (a) { a.addEventListener('click', function () { $$('#rT a').forEach(function (x) { x.classList.remove('on'); }); a.classList.add('on'); tab = a.dataset.t; draw(); }); });
+  function draw() { ({ infografika: tInfo, reyting: tRey, mezon: tMez, izoh: tIz })[tab](); }
+  function tInfo() {
+    if (!T.shown.length) { $('#rB').innerHTML = '<div class="card empty"><b>Hali yetarli baho yoʻq</b>Har bir oʻqituvchi kamida ' + MIN_K + ' ta baho olganda natijalar shu yerda paydo boʻladi. Hozir: ' + T.nb + ' ta baho.</div>'; return; }
+    var sorted = T.shown.slice().sort(function (a, b) { return b.ind - a.ind; });
+    var weak = T.crit.slice().sort(function (a, b) { return a.v - b.v; })[0], strong = T.crit.slice().sort(function (a, b) { return b.v - a.v; })[0];
+    var low = T.shown.filter(function (t) { return t.ind < 3.5; }).length;
+    function rowT(t, i) { return '<div class="bar"><div class="bl"><span class="nm" title="' + esc(t.f.join(', ')) + '"><b>' + (i + 1) + '.</b> ' + esc(t.o) + ' <span class="mut small">' + esc(t.f[0] || '') + '</span></span><span><b style="color:var(--ink)">' + t.ind.toFixed(2) + '</b> · ' + t.n + ' baho</span></div><div class="bt"><i style="width:' + (t.ind / 5 * 100) + '%;background:' + (t.ind >= 4 ? 'var(--ok)' : t.ind >= 3.5 ? 'var(--c3)' : 'var(--err)') + '"></i></div></div>'; }
+    $('#rB').innerHTML = '<div class="ig"><section class="ig-hero"><div><div class="org">' + esc(APP.muassasa) + ' · Taʼlim sifatini taʼminlash boʻlimi</div><h2>' + esc(s.nomi) + '</h2><p>Oʻquvchilar tomonidan anonim baholash natijalari</p></div>' +
+      '<div class="ig-nums"><div><b>' + R.javoblar.length + '</b><span>oʻquvchi</span></div><div><b>' + T.shown.length + '</b><span>oʻqituvchi</span></div><div><b>' + (avgAll ? avgAll.toFixed(2) : '—') + '</b><span>oʻrtacha indeks</span></div></div></section>' +
+      '<div class="ig-two"><div class="card"><h3>Mezonlar boʻyicha oʻrtacha</h3><p class="cap">Barcha oʻqituvchilar boʻyicha</p><div class="bars">' + T.crit.map(function (c, i) { return '<div class="bar"><div class="bl"><span>' + esc(c.l) + '</span><span><b style="color:var(--ink)">' + c.v.toFixed(2) + '</b></span></div><div class="bt"><i style="width:' + (c.v / 5 * 100) + '%;background:' + col(i) + '"></i></div></div>'; }).join('') + '</div></div>' +
+      '<div class="card"><h3>Asosiy xulosalar</h3><p class="cap">Avtomatik tuzildi</p><div class="ins">' +
+        '<div><b class="p">' + strong.v.toFixed(1) + '</b><span>Eng kuchli tomon: «' + esc(strong.l) + '».</span></div>' +
+        '<div class="warn"><b class="p">' + weak.v.toFixed(1) + '</b><span>Eng koʻp eʼtibor talab qiladigan mezon: «' + esc(weak.l) + '».</span></div>' +
+        '<div' + (low ? ' class="warn"' : '') + '><b class="p">' + low + '</b><span>nafar oʻqituvchining umumiy indeksi 3,5 dan past.</span></div>' +
+        '<div><b class="p">' + pct(T.dist[4], T.dist.reduce(function (a, b) { return a + b; }, 0)) + '%</b><span>barcha baholarning «5» (aʼlo) ekanligi.</span></div></div></div></div>' +
+      '<div class="ig-two"><div class="card"><h3>Eng yuqori baholanganlar</h3><p class="cap">Umumiy indeks boʻyicha</p><div class="bars">' + sorted.slice(0, 7).map(rowT).join('') + '</div></div>' +
+      '<div class="card"><h3>Eʼtibor talab etadi</h3><p class="cap">Eng past indeks</p><div class="bars">' + sorted.slice().reverse().slice(0, 7).map(function (t, i) { return rowT(t, sorted.length - 1 - i); }).join('') + '</div></div></div>' +
+      '<div class="card"><h3>Baholar taqsimoti</h3><p class="cap">Barcha mezonlar boʻyicha qoʻyilgan ballar</p>' + donutBlock([5, 4, 3, 2, 1].map(function (v) { return { l: v + ' ball', v: T.dist[v - 1] }; }), T.dist.reduce(function (a, b) { return a + b; }, 0), 200, 'baho') + '</div></div>';
+  }
+  function tRey() {
+    $('#rB').innerHTML = '<div class="card"><div class="filters"><input type="text" id="tq" placeholder="Oʻqituvchi boʻyicha qidirish…" value="' + esc(q) + '"><select id="tf"><option value="">Barcha fanlar</option>' + Object.keys(fans).sort().map(function (f) { return '<option' + (f === fan ? ' selected' : '') + '>' + esc(f) + '</option>'; }).join('') + '</select><span class="mut small">Qatorni bosing — batafsil</span></div><div id="tRt"></div></div>';
+    function body() {
+      var l = T.list.filter(function (t) { return (!q || t.o.toLowerCase().indexOf(q) >= 0) && (!fan || t.f.indexOf(fan) >= 0); })
+        .sort(function (a, b) { return (b.ok - a.ok) || (b.ind - a.ind) || (b.n - a.n); });
+      var rank = 0;
+      $('#tRt').innerHTML = '<div class="tw"><table class="t"><thead><tr><th>#</th><th>Oʻqituvchi</th><th>Fan(lar)</th><th class="num">Baho</th>' + T.mez.map(function (m, k) { return '<th class="num" title="' + esc(m) + '">M' + (k + 1) + '</th>'; }).join('') + '<th class="num">Indeks</th></tr></thead><tbody>' +
+        l.map(function (t) {
+          return '<tr class="click" data-o="' + esc(t.o) + '"><td class="mut small">' + (t.ok ? ++rank : '') + '</td><td><b>' + esc(t.o) + '</b></td><td class="small">' + esc(t.f.join(', ')) + '</td><td class="num">' + t.n + '</td>' +
+            (t.ok ? t.avg.map(heatCell).join('') + heatCell(t.ind) : '<td class="mut small" colspan="' + (T.mez.length + 1) + '">' + (t.n ? 'kam baho (' + t.n + ' / ' + MIN_K + ') — natija yashirilgan' : 'hali baholanmagan') + '</td>') + '</tr>';
+        }).join('') + '</tbody></table></div><p class="mut small" style="margin:10px 0 0">' + T.mez.map(function (m, k) { return 'M' + (k + 1) + ' — ' + esc(m); }).join(' · ') + '</p>';
+      $$('#tRt tr[data-o]').forEach(function (tr) { tr.addEventListener('click', function () { detail(T.list.filter(function (t) { return t.o === tr.dataset.o; })[0]); }); });
+    }
+    $('#tq').addEventListener('input', function () { q = this.value.trim().toLowerCase(); body(); });
+    $('#tf').addEventListener('change', function () { fan = this.value; body(); });
+    body();
+  }
+  function detail(t) {
+    if (!t.ok) { modal('<div class="modal-head"><h3 style="margin:0">' + esc(t.o) + '</h3><button class="x" data-close>×</button></div><p>Bu oʻqituvchi hozircha <b>' + t.n + '</b> ta baho olgan. Oʻquvchilar anonimligini himoya qilish uchun natija kamida ' + MIN_K + ' ta baho toʻplanganda koʻrsatiladi.</p>'); return; }
+    modal('<div class="modal-head"><div><h3 style="margin:0">' + esc(t.o) + '</h3><div class="mut small">' + esc(t.f.join(' · ')) + ' · ' + t.n + ' ta baho</div></div><button class="x" data-close>×</button></div>' +
+      '<div class="ig-two" style="gap:20px"><div><div class="gauge">' + gaugeSVG(t.ind, 5, 220) + '<div class="mut small">umumiy indeks</div></div>' + tbars([5, 4, 3, 2, 1].map(function (v) { return { l: v + ' ball', v: t.dist[v - 1] }; }), t.dist.reduce(function (a, b) { return a + b; }, 0), false) + '</div>' +
+      '<div><h3 style="font-size:15px">Mezonlar</h3><div class="bars">' + T.mez.map(function (m, k) { return '<div class="bar"><div class="bl"><span>' + esc(m) + '</span><span><b style="color:var(--ink)">' + t.avg[k].toFixed(2) + '</b> <span class="small">(umumiy ' + T.crit[k].v.toFixed(2) + ')</span></span></div><div class="bt"><i style="width:' + (t.avg[k] / 5 * 100) + '%;background:' + col(k) + '"></i></div></div>'; }).join('') + '</div></div></div>' +
+      '<h3 style="font-size:15px;margin-top:16px">Oʻquvchilar izohlari (' + t.izoh.length + ')</h3>' + (t.izoh.length ? '<div class="texts">' + t.izoh.map(function (x) { return '<div>' + esc(x) + '</div>'; }).join('') + '</div>' : '<p class="mut small">Izoh qoldirilmagan.</p>'), true);
+  }
+  function tMez() {
+    $('#rB').innerHTML = '<div class="qgrid">' + T.mez.map(function (m, k) {
+      var rows = T.shown.slice().sort(function (a, b) { return b.avg[k] - a.avg[k]; });
+      return '<div class="card qcard"><h4>M' + (k + 1) + '. ' + esc(m) + '</h4><div class="meta">Oʻrtacha: ' + T.crit[k].v.toFixed(2) + ' / 5</div><div class="gauge">' + gaugeSVG(T.crit[k].v || 1, 5, 180) + '</div>' +
+        '<div class="mut small" style="font-weight:600;margin:6px 0">Eng past 3 ta:</div>' + rows.slice(-3).reverse().map(function (t) { return '<div class="small">' + esc(t.o) + ' — <b>' + t.avg[k].toFixed(2) + '</b></div>'; }).join('') + '</div>';
+    }).join('') + '</div>';
+  }
+  function tIz() {
+    var w = T.shown.filter(function (t) { return t.izoh.length; });
+    $('#rB').innerHTML = '<div class="card"><h3>Umumiy takliflar (' + T.umumiy.length + ')</h3>' + (T.umumiy.length ? '<div class="texts">' + T.umumiy.map(function (x) { return '<div>' + esc(x) + '</div>'; }).join('') + '</div>' : '<p class="mut small">Hali yoʻq.</p>') + '</div>' +
+      w.map(function (t) { return '<div class="card"><h3>' + esc(t.o) + ' <span class="mut small" style="font-weight:400">' + esc(t.f.join(', ')) + '</span></h3><div class="texts">' + t.izoh.map(function (x) { return '<div>' + esc(x) + '</div>'; }).join('') + '</div></div>'; }).join('') +
+      '<p class="mut small">Izohlar aralash tartibda koʻrsatiladi; kamida ' + MIN_K + ' ta baho olgan oʻqituvchilarnikigina chiqadi.</p>';
+  }
+  draw();
+}
+function teacherExcel(s, T) {
+  var head = ['#', 'Oʻqituvchi', 'Fan(lar)', 'Baholar soni'].concat(T.mez).concat(['Umumiy indeks']);
+  var rank = 0, rows = T.list.slice().sort(function (a, b) { return (b.ok - a.ok) || (b.ind - a.ind); }).map(function (t) {
+    return [t.ok ? ++rank : '', t.o, t.f.join(', '), t.n].concat(t.ok ? t.avg.map(function (v) { return Math.round(v * 100) / 100; }).concat([Math.round(t.ind * 100) / 100]) : T.mez.map(function () { return ''; }).concat(['kam baho']));
+  });
+  var name = s.nomi.replace(/[\\\/:*?"<>|]/g, ' ').trim();
+  if (!window.XLSX) {
+    var c = [head].concat(rows).map(function (r) { return r.map(function (x) { x = String(x); return /[;"\n,]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; }).join(';'); }).join('\r\n');
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + c], { type: 'text/csv;charset=utf-8' })); a.download = name + '.csv'; a.click(); return;
+  }
+  var wb = XLSX.utils.book_new(), ws = XLSX.utils.aoa_to_sheet([head].concat(rows));
+  ws['!cols'] = head.map(function (h, i) { return { wch: i === 1 ? 30 : i === 2 ? 36 : i < 4 ? 8 : 14 }; });
+  XLSX.utils.book_append_sheet(wb, ws, 'Reyting');
+  var iz = [['Oʻqituvchi', 'Izoh']]; T.shown.forEach(function (t) { t.izoh.forEach(function (x) { iz.push([t.o, x]); }); }); T.umumiy.forEach(function (x) { iz.push(['(umumiy taklif)', x]); });
+  var ws2 = XLSX.utils.aoa_to_sheet(iz); ws2['!cols'] = [{ wch: 30 }, { wch: 90 }]; XLSX.utils.book_append_sheet(wb, ws2, 'Izohlar');
+  XLSX.writeFile(wb, name + '.xlsx');
+}
+function teacherReport(s, T, R) {
+  var rank = 0, sorted = T.shown.slice().sort(function (a, b) { return b.ind - a.ind; });
+  var weak = T.crit.slice().sort(function (a, b) { return a.v - b.v; })[0];
+  var h = '<div class="hd">' + esc(APP.muassasa).toUpperCase() + '<br><span style="font-weight:400">Taʼlim sifatini taʼminlash boʻlimi</span></div>' +
+    '<div class="meta"><span>' + esc(fmtDate(R.bugunSana || '')) + '</span><span>Anonim soʻrovnoma</span></div>' +
+    '<h1>«' + esc(s.nomi) + '» natijalari boʻyicha</h1><div style="text-align:center;font-weight:700;margin-bottom:14px">MAʼLUMOTNOMA</div>' +
+    '<h2>1. Umumiy maʼlumot</h2><p>Soʻrovnomada <b>' + R.javoblar.length + '</b> nafar oʻquvchi anonim tarzda ishtirok etib, jami <b>' + T.nb + '</b> ta baho qoʻydi. Har bir oʻquvchi kamida ' + (s.sozlama.min || 5) + ' nafar oʻqituvchini ' + T.mez.length + ' ta mezon boʻyicha 1–5 ball shkalasida baholadi. Oʻquvchilar anonimligini taʼminlash maqsadida kamida ' + MIN_K + ' ta baho olgan ' + T.shown.length + ' nafar oʻqituvchining natijalari keltirildi.</p>' +
+    '<h2>2. Mezonlar boʻyicha oʻrtacha ballar</h2><table><thead><tr><th>Mezon</th><th class="n">Oʻrtacha</th></tr></thead><tbody>' + T.crit.map(function (c) { return '<tr><td>' + esc(c.l) + '</td><td class="n">' + c.v.toFixed(2) + '</td></tr>'; }).join('') + '</tbody></table>' +
+    '<h2>3. Oʻqituvchilar reytingi</h2><table><thead><tr><th class="n">#</th><th>Oʻqituvchi</th><th>Fan(lar)</th><th class="n">Baho</th>' + T.mez.map(function (m, k) { return '<th class="n">M' + (k + 1) + '</th>'; }).join('') + '<th class="n">Indeks</th></tr></thead><tbody>' +
+      sorted.map(function (t) { return '<tr><td class="n">' + (++rank) + '</td><td>' + esc(t.o) + '</td><td>' + esc(t.f.join(', ')) + '</td><td class="n">' + t.n + '</td>' + t.avg.map(function (v) { return '<td class="n">' + v.toFixed(2) + '</td>'; }).join('') + '<td class="n"><b>' + t.ind.toFixed(2) + '</b></td></tr>'; }).join('') + '</tbody></table>' +
+    '<p style="font-size:11px">' + T.mez.map(function (m, k) { return 'M' + (k + 1) + ' — ' + esc(m); }).join('; ') + '.</p>' +
+    '<h2>4. Xulosa</h2><div contenteditable="true"><ol><li>Oʻrtacha eng past mezon — «' + esc(weak ? weak.l : '') + '» (' + (weak ? weak.v.toFixed(2) : '') + ').</li><li>Umumiy indeksi 3,5 dan past oʻqituvchilar soni: ' + T.shown.filter(function (t) { return t.ind < 3.5; }).length + ' nafar.</li><li></li></ol></div>' +
+    '<h2>5. Takliflar</h2><div contenteditable="true"><p>1. </p><p>2. </p></div>' +
+    '<div class="sign"><div contenteditable="true">Taʼlim sifatini taʼminlash boʻlimi bosh mutaxassisi</div><div class="ln"></div><div contenteditable="true" style="text-align:right">F.I.Sh.</div></div>';
+  var box = document.createElement('div'); box.id = 'report';
+  box.innerHTML = '<div class="rtool"><button class="btn" id="rpP">Chop etish / PDF saqlash</button><button class="btn sec" id="rpX">Yopish</button></div><div class="ed-note">Punktir chiziqli joylarni bosib tahrirlashingiz mumkin.</div><div class="sheet">' + h + '</div>';
+  document.body.appendChild(box);
+  $('#rpX').addEventListener('click', function () { box.remove(); });
+  $('#rpP').addEventListener('click', function () { document.body.classList.add('prt-rep'); window.print(); setTimeout(function () { document.body.classList.remove('prt-rep'); }, 500); });
 }
 
 /* --- O'quvchilar --- */
