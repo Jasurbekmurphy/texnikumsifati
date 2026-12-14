@@ -940,7 +940,17 @@ function builder(s, groups) {
       : '<label class="chk"><input type="checkbox" id="oGr"' + (s.sozlama.guruhSorash ? ' checked' : '') + '>Guruh soʻralsin (guruhlar kesimida tahlil uchun)</label>';
   }
   function drawGroups() {
-    $('#bG').innerHTML = groups.map(function (g) { return '<span class="chip' + (sel.indexOf(g.guruh) >= 0 ? ' on' : '') + '" data-c="' + esc(g.guruh) + '" title="' + esc(g.yonalish + ' · ' + g.bosqich + '-bosqich · ' + g.jami + ' oʻquvchi') + '">' + esc(g.guruh) + '</span>'; }).join('');
+    if (!groups.length) {
+      $('#bG').innerHTML = '<div class="warnbox" style="width:100%">Oʻquvchilar bazasi hali boʻsh, shuning uchun guruhlarni tanlab boʻlmaydi. Avval <a href="#" id="bGi"><b>Oʻquvchilar → Excel’dan import</b></a> qiling.' +
+        (sel.length ? '<br>Hozir saqlangan auditoriya: <b>' + sel.map(esc).join(', ') + '</b> — u oʻzgarmaydi.' : '') + '</div>';
+      $('#bGc').textContent = '';
+      $$('[data-g]').forEach(function (b) { b.style.opacity = '.45'; b.style.pointerEvents = 'none'; });
+      $('#bGi').addEventListener('click', function (e) { e.preventDefault(); adminShell('students'); });
+      return;
+    }
+    var known = groups.map(function (g) { return g.guruh; });
+    var missing = sel.filter(function (g) { return known.indexOf(g) < 0; });
+    $('#bG').innerHTML = missing.map(function (g) { return '<span class="chip on" data-c="' + esc(g) + '" title="Bu guruh bazada yoʻq">' + esc(g) + ' ?</span>'; }).join('') + groups.map(function (g) { return '<span class="chip' + (sel.indexOf(g.guruh) >= 0 ? ' on' : '') + '" data-c="' + esc(g.guruh) + '" title="' + esc(g.yonalish + ' · ' + g.bosqich + '-bosqich · ' + g.jami + ' oʻquvchi') + '">' + esc(g.guruh) + '</span>'; }).join('');
     var n = 0; groups.forEach(function (g) { if (!sel.length || sel.indexOf(g.guruh) >= 0) n += g.jami; });
     $('#bGc').textContent = (sel.length ? sel.length + ' ta guruh tanlangan' : 'Hech narsa tanlanmasa — barcha guruhlar') + ' · ' + n + ' oʻquvchi';
   }
@@ -953,6 +963,7 @@ function builder(s, groups) {
       var k = b.dataset.g; dirty = true;
       if (k === 'none' || k === 'all') sel = k === 'all' ? groups.map(function (g) { return g.guruh; }) : [];
       else sel = groups.filter(function (g) { return g.bosqich === k; }).map(function (g) { return g.guruh; });
+      if (k !== 'none' && !sel.length) toast('Bu bosqichda guruh topilmadi');
       drawGroups();
     });
   });
