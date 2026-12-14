@@ -246,6 +246,7 @@ function submit_teacher($s, $p) {
     $bah[] = ['o' => $o, 'm' => $m, 'izoh' => mb_substr(str($b['izoh'] ?? ''), 0, 600)];
   }
   if (count($bah) < $need) return ['ok' => false, 'xato' => "Kamida $need ta oʻqituvchini toʻliq baholang."];
+  if (mb_strlen(str($p['umumiy'] ?? '')) < 3) return ['ok' => false, 'xato' => 'Umumiy taklif va fikringizni yozing.'];
   shuffle($bah);
   $javob = json_encode(['baholar' => $bah, 'umumiy' => mb_substr(str($p['umumiy'] ?? ''), 0, 2000)], JSON_UNESCAPED_UNICODE);
   // vaqt faqat sana bilan, guruh/ism yozilmaydi

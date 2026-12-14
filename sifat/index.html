@@ -1615,7 +1615,7 @@ function fillTeacher(s, preview, host) {
     '• Oʻqituvchi natijalari faqat umumlashgan holda, kamida ' + MIN_K + ' ta baho toʻplanganda koʻrsatiladi. Kim qanday baho berganini hech kim bila olmaydi.</div></div>' +
     '<div class="card"><h3>Guruhingizni tanlang</h3><select id="tG"><option value="">— Guruhni tanlang —</option>' + groups.map(function (g) { return '<option value="' + esc(g.guruh) + '">' + esc(g.guruh) + '-guruh</option>'; }).join('') + '</select><div class="err" id="tGe"></div></div>' +
     '<div id="tL"></div>' +
-    '<div class="card hidden" id="tU"><h3>Umumiy taklif va fikrlaringiz <span class="mut small" style="font-weight:400">(ixtiyoriy)</span></h3><textarea id="tUm" placeholder="Darslar, oʻqituvchilar yoki taʼlim sifati haqida"></textarea></div>' +
+    '<div class="card hidden" id="tU"><h3>Umumiy taklif va fikrlaringiz <span class="req">*</span></h3><textarea id="tUm" placeholder="Darslar, oʻqituvchilar yoki taʼlim sifati haqida fikringizni yozing"></textarea><div class="err" id="tUe"></div></div>' +
     '<div class="sticky row between hidden" id="tB" style="padding:12px 0"><span id="tP" class="small"></span><button class="btn lg" id="tS">Yuborish</button></div>' +
     '<section id="tD" class="hidden"><div class="card done"><div class="ic">✓</div><h2>Rahmat!</h2><p class="mut">Baholaringiz anonim tarzda qabul qilindi. Sahifani yopishingiz mumkin.</p></div></section>';
   function full(i) { var r = st.r[i]; return r && r.m.every(function (v) { return v > 0; }); }
@@ -1684,6 +1684,9 @@ function fillTeacher(s, preview, host) {
   $('#tS', pm).addEventListener('click', function () {
     var a = assigned(), miss = a.filter(function (i) { return !full(i); });
     if (miss.length) { toast('Biriktirilgan oʻqituvchilarni toʻliq baholang'); var c = $('[data-i="' + miss[0] + '"]', pm); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+    var um = $('#tUm', pm).value.trim();
+    $('#tUe', pm).textContent = '';
+    if (um.length < 3) { $('#tUe', pm).textContent = 'Umumiy taklif va fikringizni yozing.'; $('#tUm', pm).scrollIntoView({ behavior: 'smooth', block: 'center' }); $('#tUm', pm).focus(); toast('Umumiy taklif va fikringizni yozing'); return; }
     var bah = [];
     Object.keys(st.r).forEach(function (k) { if (full(Number(k)) && !st.skip[k]) bah.push({ o: st.list[k].o, m: st.r[k].m, izoh: (st.r[k].izoh || '').trim() }); });
     if (preview) { $('#tD', pm).classList.remove('hidden'); return; }
