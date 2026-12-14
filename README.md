@@ -89,12 +89,15 @@ Natijalar → **Javoblar ro'yxati**:
 Hujjat qog'oz so'rovnoma ko'rinishida bo'ladi: belgilangan variantlar ☑, qolganlari ☐ belgisi bilan, oxirida imzo joylari.
 
 ## HTTPS
-Tug'ilgan sana va telefon raqami internet orqali yuborilgani uchun **domen + HTTPS tavsiya etiladi**:
+Tug'ilgan sana va telefon raqami internet orqali yuborilgani uchun **domen + HTTPS tavsiya etiladi**. Domen bo'lmasa, bepul **sslip.io** nomidan foydalanish mumkin. U DNS sozlamasiz o'zi server IP manziliga yo'naladi:
 ```bash
-bash install.sh sorovnoma.texnikum.uz
-apt install -y certbot python3-certbot-nginx
-certbot --nginx -d sorovnoma.texnikum.uz
+cd ~/texnikumsifati && git pull
+bash install.sh sifat.13-140-188-11.sslip.io --tekshir
+bash install.sh sifat.13-140-188-11.sslip.io
+certbot --nginx -d sifat.13-140-188-11.sslip.io
+ufw delete allow 8088/tcp          # eski port endi kerak emas
 ```
+Certbot qo'shgan HTTPS sozlamasi keyingi `bash install.sh` yangilanishlarida **saqlanib qoladi**.
 
 ## Foydali buyruqlar
 | Vazifa | Buyruq |

@@ -93,6 +93,12 @@ if [ -d "$DATA_DIR" ] && [ ! -f "$DATA_DIR/sifat.sqlite" ] && [ ! -f "$DATA_DIR/
 fi
 if [ -e "$CONF" ] && ! ours "$CONF"; then die "$CONF fayli mavjud va uni SIFAT yaratmagan. Tegilmaydi."; fi
 
+# Certbot HTTPS qo'shgan sozlamani qayta yozmaymiz (aks holda HTTPS o'chib qoladi)
+KEEP_CONF=0
+if ours "$CONF" && grep -qE '^[[:space:]]*ssl_certificate[[:space:]]' "$CONF"; then
+  OLDNAME="$(grep -m1 -E '^[[:space:]]*server_name[[:space:]]' "$CONF" | sed -E 's/^[[:space:]]*server_name[[:space:]]+//; s/;.*//')"
+  if [ -z "$DOMAIN" ] || [ "$DOMAIN" = "$OLDNAME" ]; then KEEP_CONF=1; DOMAIN="$OLDNAME"; LISTEN=80; fi
+fi
 if [ -n "$DOMAIN" ]; then LISTEN=80; else LISTEN="$PORT"; fi
 if command -v ss >/dev/null; then
   HOLDER="$(ss -ltnpH "sport = :$LISTEN" 2>/dev/null | grep -o 'users:(("[^"]*' | head -n1 | sed 's/users:(("//' || true)"
@@ -116,7 +122,7 @@ if [ "$WEB" = nginx ]; then NEED="nginx php-fpm php-sqlite3 php-mbstring"; else 
 for p in $NEED; do installed "$p" || PKGS="$PKGS $p"; done
 
 ok "Veb-server: $WEB$([ "$NEW_WEB" = 1 ] && echo ' (topilmadi — oʻrnatiladi)')"
-ok "Port: $LISTEN$([ -n "$DOMAIN" ] && echo " (domen: $DOMAIN)") — boʻsh yoki mos"
+ok "Port: $LISTEN$([ -n "$DOMAIN" ] && echo " (domen: $DOMAIN)")$([ "$KEEP_CONF" = 1 ] && echo " — HTTPS sozlamasi saqlanadi") — boʻsh yoki mos"
 info "Rejim: $([ "$UPGRADE" = 1 ] && echo 'YANGILASH (baza, parol va javoblar saqlanadi)' || echo 'yangi oʻrnatish')"
 info "Oʻrnatiladigan paketlar:${PKGS:- yoʻq, hammasi bor}"
 info "Yaratiladigan / yangilanadigan narsalar:"
@@ -185,6 +191,9 @@ ok "$APP_DIR va $DATA_DIR"
 
 say "$WEB sozlamasi"
 if [ -n "$DOMAIN" ]; then NAME="$DOMAIN"; else NAME="_"; fi
+if [ "$KEEP_CONF" = 1 ]; then
+  ok "HTTPS sozlamasi (Certbot) saqlab qolindi: $CONF"
+else
 BACKUP_CONF=""; [ -f "$CONF" ] && { BACKUP_CONF="$(mktemp)"; cp "$CONF" "$BACKUP_CONF"; }
 rollback() {
   if [ -n "$BACKUP_CONF" ]; then cp "$BACKUP_CONF" "$CONF"; else rm -f "$CONF"; [ -n "$LINK" ] && rm -f "$LINK"; fi
@@ -244,6 +253,7 @@ EOF
   a2ensite sifat >/dev/null
   if ! AT="$(apachectl configtest 2>&1)"; then echo "$AT" | tail -n3; rollback "Apache sozlama tekshiruvidan oʻtmadi."; fi
 fi
+fi
 svc enable "$([ "$WEB" = nginx ] && echo nginx || echo apache2)" >/dev/null 2>&1 || true
 reload_web
 ok "$CONF (veb-server reload qilindi)"
@@ -255,13 +265,14 @@ fi
 say "Tekshirilmoqda"
 sleep 1
 HOSTHDR="${DOMAIN:-localhost}"
-R="$(curl -s -m 10 -H "Host: $HOSTHDR" -H 'Content-Type: application/json' -d '{"fn":"pub_list","args":[]}' "http://127.0.0.1:$LISTEN/api.php" || true)"
+if [ "$KEEP_CONF" = 1 ]; then CURL_T=(--noproxy '*' -k --resolve "$DOMAIN:443:127.0.0.1"); BASE="https://$DOMAIN"; else CURL_T=(--noproxy '*' -H "Host: $HOSTHDR"); BASE="http://127.0.0.1:$LISTEN"; fi
+R="$(curl -s -m 10 "${CURL_T[@]}" -H 'Content-Type: application/json' -d '{"fn":"pub_list","args":[]}' "$BASE/api.php" || true)"
 if echo "$R" | grep -q '"ok":true'; then ok "Sayt ishlayapti"; else warn "Sayt javobi kutilganidek emas: ${R:0:200}"; info "Jurnal: /var/log/$([ "$WEB" = nginx ] && echo nginx || echo apache2)/error.log"; fi
-CODE="$(curl -s -o /dev/null -w '%{http_code}' -m 5 -H "Host: $HOSTHDR" "http://127.0.0.1:$LISTEN/config.php" || true)"
+CODE="$(curl -s -o /dev/null -w '%{http_code}' -m 5 "${CURL_T[@]}" "$BASE/config.php" || true)"
 if [ "$CODE" = 404 ] || [ "$CODE" = 403 ]; then ok "config.php tashqaridan yopiq ($CODE)"; else warn "config.php javobi: $CODE"; fi
 
 IP="$(curl -s -m 5 https://api.ipify.org 2>/dev/null || hostname -I | awk '{print $1}')"
-if [ -n "$DOMAIN" ]; then URL="http://$DOMAIN"; else URL="http://$IP:$LISTEN"; fi
+if [ "$KEEP_CONF" = 1 ]; then URL="https://$DOMAIN"; elif [ -n "$DOMAIN" ]; then URL="http://$DOMAIN"; else URL="http://$IP:$LISTEN"; fi
 printf '\n\033[1;32m════════════════════════════════════════════════════════\033[0m\n'
 printf '  SIFAT tayyor!\n\n'
 printf '  Oʻquvchilar uchun sayt:  %s/\n' "$URL"
@@ -273,7 +284,7 @@ printf '  Maʼlumotlar bazasi:      %s/sifat.sqlite\n' "$DATA_DIR"
 if [ "$NEWDB" = 1 ] && [ ! -f "$SRC/data/sifat.sqlite" ]; then
   printf '\n  \033[1mKeyingi qadam:\033[0m panel → «Oʻquvchilar» → «Excel’dan import» → oʻquvchilar bazasi faylini tanlang.\n'
 fi
-if [ -n "$DOMAIN" ]; then
+if [ -n "$DOMAIN" ] && [ "$KEEP_CONF" = 0 ]; then
   printf '\n  HTTPS (tavsiya etiladi):\n    apt install -y certbot python3-certbot-%s && certbot --%s -d %s\n' "$WEB" "$WEB" "$DOMAIN"
 fi
 printf '\033[1;32m════════════════════════════════════════════════════════\033[0m\n'
