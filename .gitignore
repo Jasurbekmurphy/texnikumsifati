@@ -1,0 +1,11 @@
+# O'quvchilar ma'lumotlari hech qachon repozitoriyaga tushmasin
+*.sqlite
+*.sqlite-*
+*.db
+*.xlsx
+*.xls
+*.csv
+sifat/data/*
+!sifat/data/.htaccess
+!sifat/data/index.html
+.DS_Store

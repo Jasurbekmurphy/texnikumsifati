@@ -1,0 +1,392 @@
+[
+ {
+  "id": "S261214-BITR",
+  "nomi": "Bitiruvchilarning kelajak rejalari",
+  "tavsif": "Texnikumdan keyingi rejalaringizni bilish va ularni amalga oshirishda yordam berish uchun soʻrovnoma. 5–7 daqiqa vaqt oladi.",
+  "turi": "shaxsiy",
+  "holati": "faol",
+  "sozlama": {
+   "telefon": true,
+   "guruhlar": [
+    "11/1",
+    "11/2",
+    "11/3",
+    "50",
+    "51",
+    "52",
+    "53",
+    "54",
+    "55",
+    "56",
+    "57",
+    "58",
+    "59"
+   ]
+  },
+  "savollar": [
+   {
+    "id": "q02",
+    "type": "section",
+    "title": "Asosiy reja",
+    "hint": ""
+   },
+   {
+    "id": "q01",
+    "type": "single",
+    "title": "Texnikumni tamomlaganingizdan soʻng asosiy rejangiz qaysi?",
+    "required": true,
+    "options": [
+     "OTMda oʻqishni davom ettirish",
+     "Xorijga ketish (oʻqish yoki ishlash)",
+     "Shu yerda ishlash, oʻzini band qilish yoki tadbirkorlik",
+     "Muddatli harbiy xizmat",
+     "Hali aniq maqsadim yoʻq"
+    ],
+    "other": true
+   },
+   {
+    "id": "q03",
+    "type": "section",
+    "title": "Oliy taʼlimga kirish",
+    "hint": "OTMga kirmoqchi boʻlganlar uchun",
+    "cond": {
+     "q": "q01",
+     "v": [
+      "OTMda oʻqishni davom ettirish"
+     ]
+    }
+   },
+   {
+    "id": "q04",
+    "type": "text",
+    "title": "1-tanlov: qaysi OTM va yoʻnalishga hujjat topshirasiz?",
+    "hint": "OTM va yoʻnalish nomini toʻliq yozing",
+    "required": true
+   },
+   {
+    "id": "q05",
+    "type": "text",
+    "title": "2-tanlov: OTM va yoʻnalish"
+   },
+   {
+    "id": "q06",
+    "type": "single",
+    "title": "Taʼlim shakli",
+    "options": [
+     "Kunduzgi",
+     "Sirtqi",
+     "Kechki"
+    ]
+   },
+   {
+    "id": "q07",
+    "type": "single",
+    "title": "Tanlagan yoʻnalishingiz texnikumdagi mutaxassisligingizga mosmi?",
+    "options": [
+     "Ha, mutaxassisligim boʻyicha",
+     "Yoʻq, boshqa yoʻnalish"
+    ]
+   },
+   {
+    "id": "q08",
+    "type": "multi",
+    "title": "OTMga kirish uchun qanday sertifikatlaringiz bor?",
+    "options": [
+     "Milliy sertifikat (fan)",
+     "IELTS / CEFR (til)",
+     "Olimpiada yoki kasbiy sertifikat",
+     "Hozircha sertifikat yoʻq"
+    ]
+   },
+   {
+    "id": "q09",
+    "type": "text",
+    "title": "Sertifikat(lar)ingiz fani va darajasi / balli",
+    "hint": "Masalan: Matematika – B, IELTS 6.0"
+   },
+   {
+    "id": "q10",
+    "type": "multi",
+    "title": "Kirish imtihonlariga qayerda tayyorlanyapsiz?",
+    "options": [
+     "Oʻquv markazida",
+     "Repetitor bilan",
+     "Mustaqil / onlayn",
+     "Texnikumdagi qoʻshimcha darslarda",
+     "Hali tayyorlanmayapman"
+    ]
+   },
+   {
+    "id": "q11",
+    "type": "single",
+    "title": "Qancha vaqtdan beri tayyorlanyapsiz?",
+    "options": [
+     "Hali boshlamaganman",
+     "3 oydan kam",
+     "3–6 oy",
+     "6–12 oy",
+     "1 yildan ortiq"
+    ]
+   },
+   {
+    "id": "q12",
+    "type": "single",
+    "title": "Davlat grantiga kira olmasangiz, qanday yoʻl tutasiz?",
+    "options": [
+     "Oila mablagʻi hisobidan kontraktda oʻqiyman",
+     "Taʼlim krediti hisobidan oʻqiyman",
+     "Ishlab, sirtqi yoki kechki shaklda oʻqiyman",
+     "Bir yil tayyorlanib, qayta topshiraman",
+     "Hali bilmayman"
+    ]
+   },
+   {
+    "id": "q13",
+    "type": "section",
+    "title": "Xorijga ketish",
+    "hint": "Xorijga ketmoqchi boʻlganlar uchun",
+    "cond": {
+     "q": "q01",
+     "v": [
+      "Xorijga ketish (oʻqish yoki ishlash)"
+     ]
+    }
+   },
+   {
+    "id": "q14",
+    "type": "text",
+    "title": "Qaysi davlatga ketmoqchisiz?",
+    "required": true
+   },
+   {
+    "id": "q15",
+    "type": "multi",
+    "title": "Qanday maqsadda?",
+    "options": [
+     "Oʻqish",
+     "Mutaxassisligim boʻyicha ishlash",
+     "Mavsumiy ishlar",
+     "Boshqa sohada ishlash"
+    ]
+   },
+   {
+    "id": "q16",
+    "type": "single",
+    "title": "Xorijga qanday yoʻl bilan ketishni rejalashtiryapsiz?",
+    "options": [
+     "Tashqi mehnat migratsiyasi agentligi (davlat dasturlari) orqali",
+     "Xorijiy OTMga qabul yoki grant orqali",
+     "Litsenziyaga ega xususiy agentlik orqali",
+     "Qarindosh yoki tanishlar orqali",
+     "Hali bilmayman, maslahat kerak"
+    ]
+   },
+   {
+    "id": "q17",
+    "type": "text",
+    "title": "Qaysi chet tilini oʻrganyapsiz?"
+   },
+   {
+    "id": "q18",
+    "type": "single",
+    "title": "Til darajangiz",
+    "options": [
+     "Boshlangʻich (A1–A2)",
+     "Oʻrta (B1)",
+     "Yuqori (B2 va undan yuqori)",
+     "Umuman bilmayman"
+    ]
+   },
+   {
+    "id": "q19",
+    "type": "text",
+    "title": "Til sertifikatingiz bormi? Qaysi va qanday daraja?",
+    "hint": "IELTS, TOPIK, JLPT, Goethe, TORFL va b."
+   },
+   {
+    "id": "q20",
+    "type": "single",
+    "title": "Tilga qancha vaqtdan beri tayyorlanyapsiz?",
+    "options": [
+     "Hali boshlamaganman",
+     "3 oydan kam",
+     "3–6 oy",
+     "6–12 oy",
+     "1 yildan ortiq"
+    ]
+   },
+   {
+    "id": "q21",
+    "type": "multi",
+    "title": "Xorijga ketish uchun hozir nimalar tayyor?",
+    "options": [
+     "Xorijga chiqish pasporti",
+     "Til sertifikati",
+     "Kasbiy sertifikat / malaka hujjati",
+     "Ish beruvchidan taklif yoki shartnoma",
+     "OTMdan qabul xati",
+     "Hali hech narsa tayyor emas"
+    ]
+   },
+   {
+    "id": "q22",
+    "type": "text",
+    "title": "Xorijda qaysi kasb yoki sohada ishlamoqchi / oʻqimoqchisiz?"
+   },
+   {
+    "id": "q23",
+    "type": "section",
+    "title": "Shu yerda qolib ishlash",
+    "hint": "Oʻzbekistonda qoladiganlar uchun",
+    "cond": {
+     "q": "q01",
+     "v": [
+      "Shu yerda ishlash, oʻzini band qilish yoki tadbirkorlik"
+     ]
+    }
+   },
+   {
+    "id": "q24",
+    "type": "single",
+    "title": "Qanday faoliyat bilan shugʻullanmoqchisiz?",
+    "required": true,
+    "options": [
+     "Mutaxassisligim boʻyicha ishga joylashaman",
+     "Boshqa sohada ishga joylashaman",
+     "Oʻzimni oʻzim band qilaman",
+     "Oʻz biznesimni ochaman (tadbirkorlik)",
+     "Oilaviy ishda yoki ustoz yonida ishlayman"
+    ]
+   },
+   {
+    "id": "q25",
+    "type": "single",
+    "title": "Ish joyingiz aniqmi?",
+    "options": [
+     "Ha, aniq",
+     "Yoʻq, ishga joylashishga yordam kerak"
+    ]
+   },
+   {
+    "id": "q26",
+    "type": "text",
+    "title": "Ish joyingiz: tashkilot nomi va lavozim",
+    "cond": {
+     "q": "q25",
+     "v": [
+      "Ha, aniq"
+     ]
+    }
+   },
+   {
+    "id": "q27",
+    "type": "text",
+    "title": "Qaysi hudud yoki tashkilotda ishlashni xohlaysiz?",
+    "cond": {
+     "q": "q25",
+     "v": [
+      "Yoʻq, ishga joylashishga yordam kerak"
+     ]
+    }
+   },
+   {
+    "id": "q28",
+    "type": "single",
+    "title": "Amaliyot oʻtagan joyingizdan ishga taklif oldingizmi?",
+    "options": [
+     "Ha",
+     "Yoʻq"
+    ]
+   },
+   {
+    "id": "q29",
+    "type": "single",
+    "title": "Qanday oylik maoshni kutasiz?",
+    "options": [
+     "3 mln soʻmgacha",
+     "3–5 mln soʻm",
+     "5–7 mln soʻm",
+     "7 mln soʻmdan yuqori"
+    ]
+   },
+   {
+    "id": "q30",
+    "type": "multi",
+    "title": "Qaysi yoʻnalishda oʻzingizni band qilmoqchi / tadbirkorlik qilmoqchisiz?",
+    "cond": {
+     "q": "q24",
+     "v": [
+      "Oʻzimni oʻzim band qilaman",
+      "Oʻz biznesimni ochaman (tadbirkorlik)"
+     ]
+    },
+    "options": [
+     "Savdo-sotiq",
+     "Chorvachilik / parrandachilik",
+     "Issiqxona, bogʻdorchilik",
+     "Xizmat koʻrsatish (taʼmirlash, tikuvchilik)",
+     "IT, dizayn, frilans",
+     "Ishlab chiqarish (sex, ustaxona)"
+    ],
+    "other": true
+   },
+   {
+    "id": "q31",
+    "type": "single",
+    "title": "Oʻzini oʻzi band qiluvchi sifatida roʻyxatdan oʻtish tartibini bilasizmi?",
+    "cond": {
+     "q": "q24",
+     "v": [
+      "Oʻzimni oʻzim band qilaman",
+      "Oʻz biznesimni ochaman (tadbirkorlik)"
+     ]
+    },
+    "options": [
+     "Ha",
+     "Yoʻq"
+    ]
+   },
+   {
+    "id": "q32",
+    "type": "single",
+    "title": "Faoliyatni boshlash uchun mablagʻni qayerdan olasiz?",
+    "cond": {
+     "q": "q24",
+     "v": [
+      "Oʻzimni oʻzim band qilaman",
+      "Oʻz biznesimni ochaman (tadbirkorlik)"
+     ]
+    },
+    "options": [
+     "Oʻzim yoki ota-onam mablagʻi",
+     "Imtiyozli bank krediti",
+     "Davlat subsidiyasi yoki grant",
+     "Hali bilmayman"
+    ]
+   },
+   {
+    "id": "q33",
+    "type": "number",
+    "title": "Boshlash uchun qancha mablagʻ kerak? (soʻm)",
+    "cond": {
+     "q": "q24",
+     "v": [
+      "Oʻzimni oʻzim band qilaman",
+      "Oʻz biznesimni ochaman (tadbirkorlik)"
+     ]
+    }
+   },
+   {
+    "id": "q34",
+    "type": "section",
+    "title": "Yakuniy savol",
+    "hint": ""
+   },
+   {
+    "id": "q35",
+    "type": "textarea",
+    "title": "Rejangizni amalga oshirishda nima toʻsqinlik qilmoqda va texnikum, mahalla yoki hokimlikdan qanday yordam kutasiz?"
+   }
+  ]
+ }
+]
