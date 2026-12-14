@@ -61,6 +61,13 @@ cd ~/texnikumsifati && git pull && bash install.sh
 ```
 Baza, parol va javoblar saqlanib qoladi. Yangilashdan oldin `/var/lib/sifat/` ichiga avtomatik zaxira nusxa olinadi.
 
+## Bitiruvchilar so'rovnomasini yangilash (bir martalik)
+Serverda ishlab turgan so'rovnomaga OTM bo'limidagi «OTMga kira olmasangiz, nima qilasiz?» savolini qo'shish va «Muddatli harbiy xizmat» variantini olib tashlash uchun:
+```bash
+cd ~/texnikumsifati && git pull && bash install.sh && php tools/bitiruvchi-yangilash.php
+```
+Mavjud javoblarga tegilmaydi. Skriptni qayta ishga tushirish ham xavfsiz.
+
 ## HTTPS
 Tug'ilgan sana va telefon raqami internet orqali yuborilgani uchun **domen + HTTPS tavsiya etiladi**:
 ```bash
