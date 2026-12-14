@@ -23,10 +23,21 @@ ssh root@SERVER_IP
 apt install -y git
 git clone https://github.com/Jasurbekmurphy/texnikumsifati
 cd texnikumsifati
+bash install.sh --tekshir       # HECH NARSANI O'ZGARTIRMAYDI: nima qilinishini ko'rsatadi
 bash install.sh                 # domensiz: http://SERVER_IP:8088
 # yoki
 bash install.sh sorovnoma.uz    # domen serverga yo'naltirilgan bo'lsa
 ```
+
+### Serverdagi boshqa ma'lumotlar xavfsizligi
+- O'rnatuvchi faqat **`/var/www/sifat`**, **`/var/lib/sifat`** va bitta **`sifat.conf`** sozlama faylini yaratadi. Boshqa saytlar, bazalar va papkalarga tegmaydi, hech narsani o'chirmaydi.
+- Veb-server qayta ishga tushirilmaydi, faqat `reload` qilinadi. Ishlab turgan saytlar uzilmaydi.
+- Quyidagi holatlarda o'rnatish **boshlanmasdan to'xtaydi** va serverda hech narsa o'zgarmaydi:
+  - port band bo'lsa;
+  - domen boshqa saytda ishlatilayotgan bo'lsa;
+  - `/var/www/sifat` yoki `sifat.conf` boshqa loyihaga tegishli bo'lsa.
+- Yangi sozlama tekshiruvdan (`nginx -t`) o'tmasa, o'zgarish avtomatik bekor qilinadi.
+- Olib tashlash: `bash install.sh --ochirish`. Bu buyruq faqat SIFAT yaratgan sozlama va fayllarni o'chiradi, baza esa saqlanib qoladi.
 
 O'rnatuvchi oxirida **admin parolini** chiqaradi, uni yozib oling.
 
