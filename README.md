@@ -88,16 +88,19 @@ Natijalar → **Javoblar ro'yxati**:
 
 Hujjat qog'oz so'rovnoma ko'rinishida bo'ladi: belgilangan variantlar ☑, qolganlari ☐ belgisi bilan, oxirida imzo joylari.
 
-## HTTPS
-Tug'ilgan sana va telefon raqami internet orqali yuborilgani uchun **domen + HTTPS tavsiya etiladi**. Domen bo'lmasa, bepul **sslip.io** nomidan foydalanish mumkin. U DNS sozlamasiz o'zi server IP manziliga yo'naladi:
+## Domen va HTTPS
+1. Domen panelida ikkita **A-yozuv** qo'shing: `@` va `www`, ikkalasi ham server IP manziliga (masalan `13.140.188.11`). Yozuvlar kuchga kirishini kuting: `ping texnikumsifati.uz` buyrug'i server IP manzilini ko'rsatishi kerak.
+2. Serverda quyidagilarni bajaring:
 ```bash
 cd ~/texnikumsifati && git pull
-bash install.sh sifat.13-140-188-11.sslip.io --tekshir
-bash install.sh sifat.13-140-188-11.sslip.io
-certbot --nginx -d sifat.13-140-188-11.sslip.io
-ufw delete allow 8088/tcp          # eski port endi kerak emas
+bash install.sh texnikumsifati.uz --tekshir
+bash install.sh texnikumsifati.uz
+certbot --nginx -d texnikumsifati.uz -d www.texnikumsifati.uz
 ```
-Certbot qo'shgan HTTPS sozlamasi keyingi `bash install.sh` yangilanishlarida **saqlanib qoladi**.
+- `www.` manzili avtomatik qo'shiladi.
+- Avval tarqatilgan `http://SERVER_IP:8088/...` havolalari va QR kodlar **yangi domenga avtomatik yo'naltiriladi**, shuning uchun 8088-portni yopmang.
+- Certbot qo'shgan HTTPS sozlamasi keyingi `bash install.sh` yangilanishlarida saqlanib qoladi.
+- Domen bo'lmasa, bepul `sifat.13-140-188-11.sslip.io` nomidan ham xuddi shu tartibda foydalanish mumkin.
 
 ## Foydali buyruqlar
 | Vazifa | Buyruq |

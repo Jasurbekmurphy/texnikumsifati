@@ -96,7 +96,7 @@ if [ -e "$CONF" ] && ! ours "$CONF"; then die "$CONF fayli mavjud va uni SIFAT y
 # Certbot HTTPS qo'shgan sozlamani qayta yozmaymiz (aks holda HTTPS o'chib qoladi)
 KEEP_CONF=0
 if ours "$CONF" && grep -qE '^[[:space:]]*ssl_certificate[[:space:]]' "$CONF"; then
-  OLDNAME="$(grep -m1 -E '^[[:space:]]*server_name[[:space:]]' "$CONF" | sed -E 's/^[[:space:]]*server_name[[:space:]]+//; s/;.*//')"
+  OLDNAME="$(grep -m1 -E '^[[:space:]]*server_name[[:space:]]' "$CONF" | sed -E 's/^[[:space:]]*server_name[[:space:]]+//; s/;.*//; s/[[:space:]].*//')"
   if [ -z "$DOMAIN" ] || [ "$DOMAIN" = "$OLDNAME" ]; then KEEP_CONF=1; DOMAIN="$OLDNAME"; LISTEN=80; fi
 fi
 if [ -n "$DOMAIN" ]; then LISTEN=80; else LISTEN="$PORT"; fi
@@ -191,10 +191,18 @@ ok "$APP_DIR va $DATA_DIR"
 
 say "$WEB sozlamasi"
 if [ -n "$DOMAIN" ]; then NAME="$DOMAIN"; else NAME="_"; fi
+WWW=""; if [ -n "$DOMAIN" ] && [ "$(echo "$DOMAIN" | tr -cd '.' | wc -c)" = 1 ]; then WWW="www.$DOMAIN"; NAME="$DOMAIN $WWW"; fi
 if [ "$KEEP_CONF" = 1 ]; then
+  WWW=""; REDIR=0
   ok "HTTPS sozlamasi (Certbot) saqlab qolindi: $CONF"
 else
 BACKUP_CONF=""; [ -f "$CONF" ] && { BACKUP_CONF="$(mktemp)"; cp "$CONF" "$BACKUP_CONF"; }
+REDIR=0
+if [ -n "$DOMAIN" ] && [ "$WEB" = nginx ]; then
+  OTHER="$(grep -rlsE "(^|[{;[:space:]])listen[[:space:]]+([^;]*:)?$PORT([[:space:];]|\$)" /etc/nginx 2>/dev/null | grep -v "/sifat.conf$" || true)"
+  HOLD="$(ss -ltnpH "sport = :$PORT" 2>/dev/null | grep -o 'users:(("[^"]*' | head -n1 | sed 's/users:(("//' || true)"
+  if [ -z "$OTHER" ] && { [ -z "$HOLD" ] || [ "$HOLD" = nginx ]; }; then REDIR=1; fi
+fi
 rollback() {
   if [ -n "$BACKUP_CONF" ]; then cp "$BACKUP_CONF" "$CONF"; else rm -f "$CONF"; [ -n "$LINK" ] && rm -f "$LINK"; fi
   [ "$WEB" = apache ] && [ "${LISTEN_ADDED:-0}" = 1 ] && sed -i "/^Listen $LISTEN\$/d" /etc/apache2/ports.conf
@@ -223,6 +231,16 @@ server {
     location / { try_files \$uri \$uri/ /index.html; }
 }
 EOF
+  if [ -n "$DOMAIN" ] && [ "$REDIR" = 1 ]; then cat >> "$CONF" <<EOF
+
+# Eski http://SERVER_IP:$PORT havolalari yangi domenga yo'naltiriladi
+server {
+    listen $PORT;
+    server_name _;
+    return 301 http://$DOMAIN\$request_uri;
+}
+EOF
+  fi
   [ -n "$LINK" ] && ln -sf "$CONF" "$LINK"
   if ! NT="$(nginx -t 2>&1)"; then echo "$NT" | tail -n3; rollback "Nginx sozlama tekshiruvidan oʻtmadi."; fi
 else
@@ -233,6 +251,7 @@ else
 $HDR
 <VirtualHost *:$LISTEN>
     $( [ -n "$DOMAIN" ] && echo "ServerName $DOMAIN" )
+    $( [ -n "$WWW" ] && echo "ServerAlias $WWW" )
     DocumentRoot $APP_DIR
     DirectoryIndex index.html
     <Directory $APP_DIR>
@@ -257,6 +276,7 @@ fi
 svc enable "$([ "$WEB" = nginx ] && echo nginx || echo apache2)" >/dev/null 2>&1 || true
 reload_web
 ok "$CONF (veb-server reload qilindi)"
+if [ "${REDIR:-0}" = 1 ]; then ok "Eski :$PORT havolalari $DOMAIN ga yoʻnaltiriladi"; fi
 
 if command -v ufw >/dev/null && ufw status 2>/dev/null | grep -q "Status: active"; then
   ufw allow "$LISTEN"/tcp >/dev/null && ok "UFW: $LISTEN-port ochildi"
@@ -285,6 +305,6 @@ if [ "$NEWDB" = 1 ] && [ ! -f "$SRC/data/sifat.sqlite" ]; then
   printf '\n  \033[1mKeyingi qadam:\033[0m panel → «Oʻquvchilar» → «Excel’dan import» → oʻquvchilar bazasi faylini tanlang.\n'
 fi
 if [ -n "$DOMAIN" ] && [ "$KEEP_CONF" = 0 ]; then
-  printf '\n  HTTPS (tavsiya etiladi):\n    apt install -y certbot python3-certbot-%s && certbot --%s -d %s\n' "$WEB" "$WEB" "$DOMAIN"
+  printf '\n  HTTPS (tavsiya etiladi):\n    apt install -y certbot python3-certbot-%s && certbot --%s -d %s%s\n' "$WEB" "$WEB" "$DOMAIN" "$([ -n "$WWW" ] && echo " -d $WWW")"
 fi
 printf '\033[1;32m════════════════════════════════════════════════════════\033[0m\n'
