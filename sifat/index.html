@@ -157,16 +157,42 @@ label.fld{display:block;font-weight:600;font-size:13px;color:var(--ink2);margin:
 .topbar{display:flex;align-items:center;gap:12px;justify-content:space-between;padding:16px 26px;border-bottom:1px solid var(--line);background:var(--card);position:sticky;top:0;z-index:5}
 .topbar h1{font-size:19px}
 .content{padding:22px 26px 60px;max-width:1240px}
+#tBk{display:none;font-size:20px;padding:4px 10px;margin-left:-8px}
+#tBk.on{display:inline-flex}
+.ttl{display:flex;align-items:center;gap:4px;min-width:0}
 @media(max-width:860px){
   .app{flex-direction:column}
-  .side{width:auto;height:auto;position:static;flex-direction:row;align-items:center;overflow-x:auto}
-  .side .brand{border:0;padding:12px 14px;white-space:nowrap}
-  .side .brand span{display:none}
-  .nav{flex-direction:row;padding:6px}
-  .nav a{white-space:nowrap;padding:8px 10px}
-  .side .bottom{display:none}
-  .topbar{padding:12px 14px;position:static}
-  .content{padding:14px 12px 50px}
+  .side{position:fixed;left:0;right:0;bottom:0;top:auto;width:auto;height:auto;z-index:30;flex-direction:row;box-shadow:0 -2px 10px rgba(0,0,0,.18);padding-bottom:env(safe-area-inset-bottom)}
+  .side .brand,.side .bottom{display:none}
+  .nav{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;padding:5px 4px}
+  .nav a{flex-direction:column;justify-content:center;gap:3px;padding:6px 2px;font-size:11px;line-height:1.2;text-align:center;border-radius:10px}
+  .nav svg{width:22px;height:22px}
+  .main{padding-bottom:76px}
+  .topbar{flex-direction:column;align-items:stretch;gap:8px;padding:10px 12px;position:sticky;top:0}
+  .topbar h1{font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .topbar .acts{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;gap:6px;padding-bottom:2px;scrollbar-width:none}
+  .topbar .acts::-webkit-scrollbar{display:none}
+  .topbar .acts:empty{display:none}
+  .topbar .acts .btn{flex:none;padding:7px 11px;font-size:13px}
+  .content{padding:12px 10px 40px}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .kpi{padding:10px 12px}.kpi .v{font-size:22px}.kpi .l{font-size:11px}
+  .filters select,.filters input{flex:1 1 140px;min-width:0;width:auto}
+  .app .sticky{bottom:64px}
+  .toast{bottom:86px}
+  .tabs a{padding:9px 11px}
+}
+@media(max-width:700px){
+  #report{padding:0 4px 40px}
+  #report .rtool{padding:8px}
+  #report .sheet{padding:16px 10px;font-size:12px;overflow-x:auto}
+  #report .sheet p{text-align:left}
+  #report .sheet h1{font-size:14px}
+  #report .sheet table{font-size:10.5px}
+  #report .sheet th,#report .sheet td{padding:2px 4px;word-break:normal;overflow-wrap:normal;hyphens:none}
+  #report .sheet td:first-child,#report .sheet td.n,#report .sheet th.n{white-space:nowrap;width:1%}
+  #report .sheet .rb{display:none}
+  #report .sheet .sign{grid-template-columns:1fr;gap:6px}
 }
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:14px}
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;box-shadow:var(--sh)}
@@ -371,11 +397,48 @@ function copyText(t) {
   if (navigator.clipboard) navigator.clipboard.writeText(t).then(function () { toast('Nusxalandi'); }, fallback); else fallback();
   function fallback() { var i = document.createElement('textarea'); i.value = t; document.body.appendChild(i); i.select(); try { document.execCommand('copy'); toast('Nusxalandi'); } catch (e) {} i.remove(); }
 }
+/* ---- Orqaga tugmasi: brauzer tarixi ---- */
+var NAV = { id: 0, cur: '' };
+function navK(st) { return st && st.sifat ? (st.pub ? 'pub|' + (st.a || '') : (st.p || '') + '|' + (typeof st.a === 'string' ? st.a : '')) : ''; }
+function navPush(st, replace) {
+  st.sifat = 1; var k = navK(st);
+  var cur = history.state || {};
+  if (!replace && cur.sifat && !cur.sifatModal && navK(cur) === k) return;
+  NAV.cur = k;
+  try { if (replace || !cur.sifat) history.replaceState(st, ''); else history.pushState(st, ''); } catch (e) {}
+}
+var realRemove = Element.prototype.remove;
+function regBack(el) {
+  var id = ++NAV.id; el.__id = id;
+  var base = Object.assign({}, history.state || {}); base.sifat = 1; base.sifatModal = id;
+  try { history.pushState(base, ''); } catch (e) {}
+  el.remove = function () {
+    if (el.__gone) return; el.__gone = true; realRemove.call(el);
+    var cur = history.state || {};
+    if (cur.sifatModal === id) {
+      var b = Object.assign({}, cur); delete b.sifatModal;
+      var lower = $$('.modal,#report').filter(function (x) { return x.__id && !x.__gone && x.__id < id; }).map(function (x) { return x.__id; });
+      if (lower.length) b.sifatModal = Math.max.apply(null, lower);
+      try { history.replaceState(b, ''); } catch (e) {}
+    }
+  };
+}
+window.addEventListener('popstate', function (e) {
+  var st = e.state || {}, closed = false;
+  $$('.modal,#report').forEach(function (el) { if (el.__id && !el.__gone && el.__id > (st.sifatModal || 0)) { el.__gone = true; realRemove.call(el); closed = true; } });
+  if (st.sifatModal) { if (!closed && !$$('.modal,#report').some(function (x) { return x.__id === st.sifatModal && !x.__gone; })) history.back(); return; }
+  if (!st.sifat) return;
+  var k = navK(st);
+  if (k === NAV.cur) { if (!closed) history.back(); return; }
+  NAV.cur = k;
+  if (st.pub) { if (st.a) pubSurvey(st.a, true); else pubHome(true); return; }
+  if (APP.token) adminShell(st.p, st.obj || st.a, true);
+});
 function modal(html, wide) {
   var m = document.createElement('div'); m.className = 'modal';
   m.innerHTML = '<div class="card' + (wide ? ' wide' : '') + '">' + html + '</div>';
   m.addEventListener('click', function (e) { if (e.target === m || e.target.closest('[data-close]')) m.remove(); });
-  document.body.appendChild(m); return m;
+  document.body.appendChild(m); regBack(m); return m;
 }
 function confirmBox(text, okText, danger) {
   return new Promise(function (res) {
@@ -410,7 +473,8 @@ function pubShell(title, sub) {
   $('#root').innerHTML = '<div class="pub-head">' + darkBtn('pubdk') + '<div class="in"><div class="org">' + esc(APP.muassasa) + '</div><h1>' + esc(title) + '</h1>' + (sub ? '<p>' + esc(sub) + '</p>' : '') + '</div></div><div class="pub-main" id="pm"><div class="card loading"><span class="spin"></span>Yuklanmoqda…</div></div>';
   return $('#pm');
 }
-function pubHome() {
+function pubHome(fromPop) {
+  if (!fromPop) navPush({ pub: 'h' });
   var pm = pubShell('Soʻrovnomalar', 'Taʼlim sifatini taʼminlash boʻlimi');
   run('pub_list').then(function (list) {
     if (!list.length) { pm.innerHTML = '<div class="card empty"><b>Hozircha ochiq soʻrovnoma yoʻq</b>Yangi soʻrovnomalar shu yerda paydo boʻladi.</div>' + footAdmin(); return; }
@@ -425,7 +489,8 @@ function pubHome() {
 }
 function footAdmin() { return '<div class="foot"><a href="' + esc((APP.url || '') + '?admin') + '">Boshqaruv paneli</a></div>'; }
 
-function pubSurvey(id) {
+function pubSurvey(id, fromPop) {
+  if (!fromPop) navPush({ pub: 's', a: id });
   var pm = pubShell('Yuklanmoqda…');
   run('pub_survey', id).then(function (s) {
     if (s.xato) { pubShell('Soʻrovnoma'); $('#pm').innerHTML = '<div class="card empty"><b>' + esc(s.xato) + '</b><a href="' + esc(APP.url || '') + '">Barcha soʻrovnomalar</a></div>'; return; }
@@ -768,17 +833,20 @@ function logout(silent) {
 }
 function A(fn) { var a = Array.prototype.slice.call(arguments, 1); return run.apply(null, [fn, APP.token].concat(a)); }
 
-function adminShell(page, arg) {
+function adminShell(page, arg, fromPop) {
+  if (!fromPop) navPush({ p: page, a: typeof arg === 'string' ? arg : null, obj: arg && typeof arg === 'object' ? arg : null });
   if (!$('.app')) {
     $('#root').innerHTML = '<div class="app"><aside class="side"><div class="brand"><b>SIFAT</b><span>Soʻrovnomalar platformasi</span></div><nav class="nav">' +
       '<a data-p="home">' + ICON.home + 'Bosh sahifa</a><a data-p="surveys">' + ICON.list + 'Soʻrovnomalar</a><a data-p="students">' + ICON.users + 'Oʻquvchilar</a><a data-p="settings">' + ICON.cog + 'Sozlamalar</a></nav>' +
       '<div class="bottom"><div style="margin-bottom:6px">' + esc(APP.muassasa) + '</div><a id="lo">Chiqish</a>' + darkBtn('sidedk') + '</div></aside>' +
-      '<div class="main"><div class="topbar"><h1 id="tt"></h1><div class="acts row" id="ta"></div></div><div class="content" id="ct"></div></div></div>';
+      '<div class="main"><div class="topbar"><div class="ttl"><button class="btn ghost" id="tBk" aria-label="Orqaga">←</button><h1 id="tt"></h1></div><div class="acts row" id="ta"></div></div><div class="content" id="ct"></div></div></div>';
+    $('#tBk').addEventListener('click', function () { var st = history.state || {}; if (st.sifat && history.length > 1) history.back(); else adminShell('surveys'); });
     $$('.nav a').forEach(function (a) { a.addEventListener('click', function () { adminShell(a.dataset.p); }); });
     $('#lo').addEventListener('click', function () { logout(); });
   }
   var navKey = page === 'builder' || page === 'results' ? 'surveys' : page;
   $$('.nav a').forEach(function (a) { a.classList.toggle('on', a.dataset.p === navKey); });
+  $('#tBk').classList.toggle('on', page === 'builder' || page === 'results');
   $('#ta').innerHTML = ''; $('#ct').innerHTML = '<div class="loading"><span class="spin"></span>Yuklanmoqda…</div>';
   window.scrollTo(0, 0);
   ({ home: pgHome, surveys: pgSurveys, students: pgStudents, settings: pgSettings, builder: pgBuilder, results: pgResults })[page](arg);
@@ -1404,7 +1472,7 @@ function results(R) {
       '<div class="sign"><div contenteditable="true">Taʼlim sifatini taʼminlash boʻlimi bosh mutaxassisi</div><div class="ln"></div><div contenteditable="true" style="text-align:right">F.I.Sh.</div></div>';
     var box = document.createElement('div'); box.id = 'report';
     box.innerHTML = '<div class="rtool"><button class="btn" id="rpP">Chop etish / PDF saqlash</button><button class="btn sec" id="rpX">Yopish</button></div><div class="ed-note">Punktir chiziqli joylarni (xulosa, takliflar, imzo) bosib tahrirlashingiz mumkin. PDF uchun chop etish oynasida «PDF sifatida saqlash»ni tanlang.</div><div class="sheet">' + h + '</div>';
-    document.body.appendChild(box);
+    document.body.appendChild(box); regBack(box);
     $('#rpX').addEventListener('click', function () { box.remove(); });
     $('#rpP').addEventListener('click', function () { document.body.classList.add('prt-rep'); window.print(); setTimeout(function () { document.body.classList.remove('prt-rep'); }, 500); });
   }
@@ -1847,7 +1915,7 @@ function teacherReport(s, T, R) {
     '<div class="sign"><div contenteditable="true">Taʼlim sifatini taʼminlash boʻlimi bosh mutaxassisi</div><div class="ln"></div><div contenteditable="true" style="text-align:right">F.I.Sh.</div></div>';
   var box = document.createElement('div'); box.id = 'report';
   box.innerHTML = '<div class="rtool"><button class="btn" id="rpP">Chop etish / PDF saqlash</button><button class="btn sec" id="rpX">Yopish</button></div><div class="ed-note">Punktir chiziqli joylarni bosib tahrirlashingiz mumkin.</div><div class="sheet">' + h + '</div>';
-  document.body.appendChild(box);
+  document.body.appendChild(box); regBack(box);
   $('#rpX').addEventListener('click', function () { box.remove(); });
   $('#rpP').addEventListener('click', function () { document.body.classList.add('prt-rep'); window.print(); setTimeout(function () { document.body.classList.remove('prt-rep'); }, 500); });
 }
@@ -2100,9 +2168,11 @@ function pgSettings() {
       THEMES.map(function (t) { return '<button class="chip' + ((APP.mavzu || 'kok') === t[0] ? ' on' : '') + '" data-th="' + t[0] + '" style="display:inline-flex;align-items:center;gap:8px;padding:7px 14px"><i style="width:14px;height:14px;border-radius:50%;background:' + t[2] + ';display:inline-block"></i>' + t[1] + '</button>'; }).join('') +
       '</div><label class="chk" style="margin-top:14px"><input type="checkbox" id="dkS"' + (isDark() ? ' checked' : '') + '>Qorongʻi rejim (faqat shu brauzerda)</label></div>' +
     '<div class="card"><h3>Parolni oʻzgartirish</h3><div class="fgrid" style="max-width:380px"><div><label class="fld">Joriy parol</label><input type="password" id="p1" autocomplete="current-password"></div><div><label class="fld">Yangi parol (kamida 8 belgi)</label><input type="password" id="p2" autocomplete="new-password"></div><div><label class="fld">Yangi parolni takrorlang</label><input type="password" id="p3" autocomplete="new-password"></div><div class="err" id="pe"></div><div><button class="btn" id="pb">Parolni saqlash</button></div></div></div>' +
+    '<div class="card"><h3>Hisob</h3><div class="row"><button class="btn sec" id="lo2">Paneldan chiqish</button></div></div>' +
     '<div class="card"><h3>Zaxira nusxa</h3><p class="mut" style="margin-top:0">Butun baza (oʻquvchilar, soʻrovnomalar, barcha javoblar) bitta fayl sifatida yuklab olinadi. Haftasiga kamida bir marta yuklab, kompyuter yoki fleshkada saqlang.</p><button class="btn sec" id="bk">Zaxira nusxani yuklab olish</button></div>' +
     '<div class="card"><h3>Qisqa yoʻriqnoma</h3><ol style="margin:0;padding-left:20px;line-height:1.8"><li><b>Oʻquvchilar</b> — «Excel’dan import» orqali bazani yuklang (yangi oʻquv yilida «Toʻliq almashtirish»).</li><li><b>Soʻrovnoma yarating</b> — «Soʻrovnomalar → Yangi». Shablondan boshlash tezroq.</li><li><b>Turini tanlang</b>: shaxsi tasdiqlanadigan (ism + tugʻilgan sana) yoki anonim.</li><li><b>Auditoriya</b> — faqat kerakli guruhlar yoki bosqichni belgilang.</li><li><b>Faollashtiring</b> va havola yoki QR kodni guruh rahbarlariga yuboring.</li><li><b>Natijalar</b> — diagrammalar, qamrov, guruhlar kesimi, Excel yuklab olish.</li></ol></div>';
   $$('[data-cp]').forEach(function (b) { b.addEventListener('click', function () { copyText(b.dataset.cp); }); });
+  $('#lo2').addEventListener('click', function () { logout(); });
   $$('#thw [data-th]').forEach(function (b) {
     b.addEventListener('click', function () {
       var t = b.dataset.th; applyTheme(t); APP.mavzu = t;
