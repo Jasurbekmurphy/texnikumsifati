@@ -91,6 +91,12 @@ label.fld{display:block;font-weight:600;font-size:13px;color:var(--ink2);margin:
 .ig-two>*,.qgrid>*,.bars,.bar,.bar .bl{min-width:0}
 .bar .bl .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bar .bl span:last-child{flex:none}
+.mzt td,.mzt th{padding:7px 8px}
+.mzt td:first-child{min-width:180px}
+@media(max-width:600px){.modal{padding:16px 6px}.modal .card{padding:14px 10px}.mzt .um{display:none}.mzt td:first-child{min-width:0;font-size:12px}.mzt td,.mzt th{padding:6px 3px}.mzt th{font-size:10px}.mzc{min-width:18px;padding:1px 3px}.mzt td .mut{font-size:10px}}
+.mzc{display:inline-block;min-width:24px;padding:1px 6px;border-radius:6px;font-weight:700;text-align:center}
+.mzc.o{background:color-mix(in srgb,var(--c3) 22%,transparent);color:var(--c3)}
+.mzc.r{background:var(--err-l);color:var(--err)}
 .tcard.ok{border-color:var(--ok);box-shadow:0 0 0 1px var(--ok) inset}
 .tcard.skip{opacity:.55}
 .tcard .tq .scale label{padding:7px 0}
@@ -1680,7 +1686,7 @@ function fillTeacher(s, preview, host) {
   pm.innerHTML = (preview ? '<div class="preview-banner">Koʻrib chiqish rejimi — javoblar saqlanmaydi</div>' : '') +
     '<div class="card" style="border-left:4px solid var(--ok)"><h3 style="margin-bottom:6px">🔒 Bu soʻrovnoma toʻliq anonim</h3><div class="small" style="line-height:1.6">' +
     '• Ism-familiyangiz <b>soʻralmaydi</b>.<br>• Guruhingiz faqat oʻqituvchilaringiz roʻyxatini chiqarish uchun kerak — u <b>saqlanmaydi</b>.<br>' +
-    '• Oʻqituvchi natijalari faqat umumlashgan holda, kamida ' + MIN_K + ' ta baho toʻplanganda koʻrsatiladi. Kim qanday baho berganini hech kim bila olmaydi.</div></div>' +
+    '• Oʻqituvchi natijalari faqat umumlashgan holda, kamida ' + MIN_K + ' nafar oʻquvchi baholaganda koʻrsatiladi. Kim qanday baho berganini hech kim bila olmaydi.</div></div>' +
     '<div class="card"><h3>Guruhingizni tanlang</h3><select id="tG"><option value="">— Guruhni tanlang —</option>' + groups.map(function (g) { return '<option value="' + esc(g.guruh) + '">' + esc(g.guruh) + '-guruh</option>'; }).join('') + '</select><div class="err" id="tGe"></div></div>' +
     '<div id="tL"></div>' +
     '<div class="card hidden" id="tU"><h3>Umumiy taklif va fikrlaringiz <span class="req">*</span></h3><textarea id="tUm" placeholder="Darslar, oʻqituvchilar yoki taʼlim sifati haqida fikringizni yozing"></textarea><div class="err" id="tUe"></div></div>' +
@@ -1772,13 +1778,13 @@ function fillTeacher(s, preview, host) {
 function teacherStats(R) {
   var s = R.survey, mez = s.sozlama.mezonlar || DEF_MEZON, M = {}, umumiy = [];
   var fanOf = {}; (s.sozlama.yuklama || []).forEach(function (r) { (fanOf[r.o] = fanOf[r.o] || {})[r.f] = 1; });
-  Object.keys(fanOf).forEach(function (o) { M[o] = { o: o, f: Object.keys(fanOf[o]), n: 0, sum: mez.map(function () { return 0; }), dist: [0, 0, 0, 0, 0], izoh: [] }; });
+  Object.keys(fanOf).forEach(function (o) { M[o] = { o: o, f: Object.keys(fanOf[o]), n: 0, sum: mez.map(function () { return 0; }), dist: [0, 0, 0, 0, 0], dk: mez.map(function () { return [0, 0, 0, 0, 0]; }), izoh: [] }; });
   var nb = 0;
   R.javoblar.forEach(function (j) {
     (j.javob.baholar || []).forEach(function (b) {
-      var t = M[b.o] || (M[b.o] = { o: b.o, f: [], n: 0, sum: mez.map(function () { return 0; }), dist: [0, 0, 0, 0, 0], izoh: [] });
+      var t = M[b.o] || (M[b.o] = { o: b.o, f: [], n: 0, sum: mez.map(function () { return 0; }), dist: [0, 0, 0, 0, 0], dk: mez.map(function () { return [0, 0, 0, 0, 0]; }), izoh: [] });
       t.n++; nb++;
-      (b.m || []).forEach(function (v, k) { v = Number(v); if (k < mez.length && v >= 1 && v <= 5) { t.sum[k] += v; t.dist[v - 1]++; } });
+      (b.m || []).forEach(function (v, k) { v = Number(v); if (k < mez.length && v >= 1 && v <= 5) { t.sum[k] += v; t.dist[v - 1]++; t.dk[k][v - 1]++; } });
       if (b.izoh) t.izoh.push(b.izoh);
     });
     if (j.javob.umumiy) umumiy.push(j.javob.umumiy);
@@ -1792,9 +1798,9 @@ function teacherStats(R) {
   var dist = [0, 0, 0, 0, 0]; shown.forEach(function (t) { t.dist.forEach(function (v, i) { dist[i] += v; }); });
   return { mez: mez, list: list, shown: shown, crit: crit, dist: dist, nb: nb, umumiy: shuffle(umumiy) };
 }
-function tbars(rows, total) {
+function tbars(rows, total, unit) {
   return '<div class="bars">' + rows.map(function (r, i) {
-    return '<div class="bar"><div class="bl"><span>' + esc(r.l) + '</span><span><b style="color:var(--ink)">' + r.v + '</b> · ' + pct(r.v, total) + '%</span></div><div class="bt"><i style="width:' + pct(r.v, total) + '%;background:' + col(i) + '"></i></div></div>';
+    return '<div class="bar"><div class="bl"><span>' + esc(r.l) + '</span><span><b style="color:var(--ink)">' + r.v + '</b>' + (typeof unit === 'string' ? unit : '') + ' · ' + pct(r.v, total) + '%</span></div><div class="bt"><i style="width:' + pct(r.v, total) + '%;background:' + col(i) + '"></i></div></div>';
   }).join('') + '</div>';
 }
 function heatCell(v) { if (!v) return '<td class="num mut">—</td>'; var c = v >= 4.5 ? 'var(--ok)' : v >= 4 ? 'var(--acc)' : v >= 3.5 ? 'var(--c3)' : 'var(--err)'; return '<td class="num"><b style="color:' + c + '">' + v.toFixed(2) + '</b></td>'; }
@@ -1807,10 +1813,10 @@ function resultsTeacher(R) {
   $('#rX').addEventListener('click', function () { teacherExcel(s, T); });
   $('#rP').addEventListener('click', function () { teacherReport(s, T, R); });
   var fans = {}; T.list.forEach(function (t) { t.f.forEach(function (f) { fans[f] = 1; }); });
-  $('#ct').innerHTML = '<div class="row" style="margin:-6px 0 14px;gap:8px">' + statusPill({ holati: s.holati }) + '<span class="pill blue">Oʻqituvchilarni baholash · anonim</span><span class="mut small">Natija kamida ' + MIN_K + ' ta baho olgan oʻqituvchilar uchun koʻrsatiladi</span></div>' +
-    '<div class="kpis">' + kpi('Ishtirokchilar', R.javoblar.length, 'anonim javob') + kpi('Jami baholar', T.nb, 'oʻqituvchi × oʻquvchi') +
+  $('#ct').innerHTML = '<div class="row" style="margin:-6px 0 14px;gap:8px">' + statusPill({ holati: s.holati }) + '<span class="pill blue">Oʻqituvchilarni baholash · anonim</span><span class="mut small">Natija kamida ' + MIN_K + ' nafar oʻquvchi baholagan oʻqituvchilar uchun koʻrsatiladi</span></div>' +
+    '<div class="kpis">' + kpi('Ishtirokchilar', R.javoblar.length, 'anonim javob') + kpi('Baholashlar', T.nb, 'oʻquvchi → oʻqituvchi') +
     kpi('Oʻqituvchilar', T.shown.length + ' / ' + T.list.length, 'natijasi koʻrinadi') + kpi('Oʻrtacha indeks', avgAll ? avgAll.toFixed(2) : '—', '5 balldan') +
-    kpi('Kam baho olgan', T.list.length - T.shown.length, MIN_K + ' tadan kam') + '</div>' +
+    kpi('Kam baholangan', T.list.length - T.shown.length, MIN_K + ' oʻquvchidan kam') + '</div>' +
     '<div class="tabs" id="rT"><a data-t="infografika" class="on">Infografika</a><a data-t="reyting">Reyting</a><a data-t="mezon">Mezonlar</a><a data-t="izoh">Izohlar</a><a data-t="muv">Teng taqsimot</a></div><div id="rB"></div>';
   $$('#rT a').forEach(function (a) { a.addEventListener('click', function () { $$('#rT a').forEach(function (x) { x.classList.remove('on'); }); a.classList.add('on'); tab = a.dataset.t; draw(); }); });
   function draw() { ({ infografika: tInfo, reyting: tRey, mezon: tMez, izoh: tIz, muv: tMuv })[tab](); }
@@ -1826,11 +1832,11 @@ function resultsTeacher(R) {
       }).join('') + '</tbody></table></div></div>';
   }
   function tInfo() {
-    if (!T.shown.length) { $('#rB').innerHTML = '<div class="card empty"><b>Hali yetarli baho yoʻq</b>Har bir oʻqituvchi kamida ' + MIN_K + ' ta baho olganda natijalar shu yerda paydo boʻladi. Hozir: ' + T.nb + ' ta baho.</div>'; return; }
+    if (!T.shown.length) { $('#rB').innerHTML = '<div class="card empty"><b>Hali yetarli baho yoʻq</b>Har bir oʻqituvchini kamida ' + MIN_K + ' nafar oʻquvchi baholaganda natijalar shu yerda paydo boʻladi. Hozircha baholashlar: ' + T.nb + '.</div>'; return; }
     var sorted = T.shown.slice().sort(function (a, b) { return b.ind - a.ind; });
     var weak = T.crit.slice().sort(function (a, b) { return a.v - b.v; })[0], strong = T.crit.slice().sort(function (a, b) { return b.v - a.v; })[0];
     var low = T.shown.filter(function (t) { return t.ind < 3.5; }).length;
-    function rowT(t, i) { return '<div class="bar"><div class="bl"><span class="nm" title="' + esc(t.f.join(', ')) + '"><b>' + (i + 1) + '.</b> ' + esc(t.o) + ' <span class="mut small">' + esc(t.f[0] || '') + '</span></span><span><b style="color:var(--ink)">' + t.ind.toFixed(2) + '</b> · ' + t.n + ' baho</span></div><div class="bt"><i style="width:' + (t.ind / 5 * 100) + '%;background:' + (t.ind >= 4 ? 'var(--ok)' : t.ind >= 3.5 ? 'var(--c3)' : 'var(--err)') + '"></i></div></div>'; }
+    function rowT(t, i) { return '<div class="bar"><div class="bl"><span class="nm" title="' + esc(t.f.join(', ')) + '"><b>' + (i + 1) + '.</b> ' + esc(t.o) + ' <span class="mut small">' + esc(t.f[0] || '') + '</span></span><span><b style="color:var(--ink)">' + t.ind.toFixed(2) + '</b> · ' + t.n + ' oʻquvchi</span></div><div class="bt"><i style="width:' + (t.ind / 5 * 100) + '%;background:' + (t.ind >= 4 ? 'var(--ok)' : t.ind >= 3.5 ? 'var(--c3)' : 'var(--err)') + '"></i></div></div>'; }
     $('#rB').innerHTML = '<div class="ig"><section class="ig-hero"><div><div class="org">' + esc(APP.muassasa) + ' · Taʼlim sifatini taʼminlash boʻlimi</div><h2>' + esc(s.nomi) + '</h2><p>Oʻquvchilar tomonidan anonim baholash natijalari</p></div>' +
       '<div class="ig-nums"><div><b>' + R.javoblar.length + '</b><span>oʻquvchi</span></div><div><b>' + T.shown.length + '</b><span>oʻqituvchi</span></div><div><b>' + (avgAll ? avgAll.toFixed(2) : '—') + '</b><span>oʻrtacha indeks</span></div></div></section>' +
       '<div class="ig-two"><div class="card"><h3>Mezonlar boʻyicha oʻrtacha</h3><p class="cap">Barcha oʻqituvchilar boʻyicha</p><div class="bars">' + T.crit.map(function (c, i) { return '<div class="bar"><div class="bl"><span>' + esc(c.l) + '</span><span><b style="color:var(--ink)">' + c.v.toFixed(2) + '</b></span></div><div class="bt"><i style="width:' + (c.v / 5 * 100) + '%;background:' + col(i) + '"></i></div></div>'; }).join('') + '</div></div>' +
@@ -1841,7 +1847,7 @@ function resultsTeacher(R) {
         '<div><b class="p">' + pct(T.dist[4], T.dist.reduce(function (a, b) { return a + b; }, 0)) + '%</b><span>barcha baholarning «5» (aʼlo) ekanligi.</span></div></div></div></div>' +
       '<div class="ig-two"><div class="card"><h3>Eng yuqori baholanganlar</h3><p class="cap">Umumiy indeks boʻyicha</p><div class="bars">' + sorted.slice(0, 7).map(rowT).join('') + '</div></div>' +
       '<div class="card"><h3>Eʼtibor talab etadi</h3><p class="cap">Eng past indeks</p><div class="bars">' + sorted.slice().reverse().slice(0, 7).map(function (t, i) { return rowT(t, sorted.length - 1 - i); }).join('') + '</div></div></div>' +
-      '<div class="card"><h3>Baholar taqsimoti</h3><p class="cap">Barcha mezonlar boʻyicha qoʻyilgan ballar</p>' + donutBlock([5, 4, 3, 2, 1].map(function (v) { return { l: v + ' ball', v: T.dist[v - 1] }; }), T.dist.reduce(function (a, b) { return a + b; }, 0), 200, 'baho') + '</div></div>';
+      '<div class="card"><h3>Qoʻyilgan ballar taqsimoti</h3><p class="cap">Barcha oʻquvchilar barcha mezonlar boʻyicha qoʻygan ballar</p>' + donutBlock([5, 4, 3, 2, 1].map(function (v) { return { l: v + ' ball', v: T.dist[v - 1] }; }), T.dist.reduce(function (a, b) { return a + b; }, 0), 200, 'ball') + '</div></div>';
   }
   function tRey() {
     $('#rB').innerHTML = '<div class="card"><div class="filters"><input type="text" id="tq" placeholder="Oʻqituvchi boʻyicha qidirish…" value="' + esc(q) + '"><select id="tf"><option value="">Barcha fanlar</option>' + Object.keys(fans).sort().map(function (f) { return '<option' + (f === fan ? ' selected' : '') + '>' + esc(f) + '</option>'; }).join('') + '</select><span class="mut small">Qatorni bosing — batafsil</span></div><div id="tRt"></div></div>';
@@ -1849,10 +1855,10 @@ function resultsTeacher(R) {
       var l = T.list.filter(function (t) { return (!q || t.o.toLowerCase().indexOf(q) >= 0) && (!fan || t.f.indexOf(fan) >= 0); })
         .sort(function (a, b) { return (b.ok - a.ok) || (b.ind - a.ind) || (b.n - a.n); });
       var rank = 0;
-      $('#tRt').innerHTML = '<div class="tw"><table class="t"><thead><tr><th>#</th><th>Oʻqituvchi</th><th>Fan(lar)</th><th class="num">Baho</th>' + T.mez.map(function (m, k) { return '<th class="num" title="' + esc(m) + '">M' + (k + 1) + '</th>'; }).join('') + '<th class="num">Indeks</th></tr></thead><tbody>' +
+      $('#tRt').innerHTML = '<div class="tw"><table class="t"><thead><tr><th>#</th><th>Oʻqituvchi</th><th>Fan(lar)</th><th class="num" title="Necha oʻquvchi baholagan">Oʻquvchi</th>' + T.mez.map(function (m, k) { return '<th class="num" title="' + esc(m) + '">M' + (k + 1) + '</th>'; }).join('') + '<th class="num">Indeks</th></tr></thead><tbody>' +
         l.map(function (t) {
           return '<tr class="click" data-o="' + esc(t.o) + '"><td class="mut small">' + (t.ok ? ++rank : '') + '</td><td><b>' + esc(t.o) + '</b></td><td class="small">' + esc(t.f.join(', ')) + '</td><td class="num">' + t.n + '</td>' +
-            (t.ok ? t.avg.map(heatCell).join('') + heatCell(t.ind) : '<td class="mut small" colspan="' + (T.mez.length + 1) + '">' + (t.n ? 'kam baho (' + t.n + ' / ' + MIN_K + ') — natija yashirilgan' : 'hali baholanmagan') + '</td>') + '</tr>';
+            (t.ok ? t.avg.map(heatCell).join('') + heatCell(t.ind) : '<td class="mut small" colspan="' + (T.mez.length + 1) + '">' + (t.n ? t.n + ' oʻquvchi baholagan (kamida ' + MIN_K + ' kerak) — natija yashirilgan' : 'hali baholanmagan') + '</td>') + '</tr>';
         }).join('') + '</tbody></table></div><p class="mut small" style="margin:10px 0 0">' + T.mez.map(function (m, k) { return 'M' + (k + 1) + ' — ' + esc(m); }).join(' · ') + '</p>';
       $$('#tRt tr[data-o]').forEach(function (tr) { tr.addEventListener('click', function () { detail(T.list.filter(function (t) { return t.o === tr.dataset.o; })[0]); }); });
     }
@@ -1861,10 +1867,17 @@ function resultsTeacher(R) {
     body();
   }
   function detail(t) {
-    if (!t.ok) { modal('<div class="modal-head"><h3 style="margin:0">' + esc(t.o) + '</h3><button class="x" data-close>×</button></div><p>Bu oʻqituvchi hozircha <b>' + t.n + '</b> ta baho olgan. Oʻquvchilar anonimligini himoya qilish uchun natija kamida ' + MIN_K + ' ta baho toʻplanganda koʻrsatiladi.</p>'); return; }
-    modal('<div class="modal-head"><div><h3 style="margin:0">' + esc(t.o) + '</h3><div class="mut small">' + esc(t.f.join(' · ')) + ' · ' + t.n + ' ta baho</div></div><button class="x" data-close>×</button></div>' +
-      '<div class="ig-two" style="gap:20px"><div><div class="gauge">' + gaugeSVG(t.ind, 5, 220) + '<div class="mut small">umumiy indeks</div></div>' + tbars([5, 4, 3, 2, 1].map(function (v) { return { l: v + ' ball', v: t.dist[v - 1] }; }), t.dist.reduce(function (a, b) { return a + b; }, 0), false) + '</div>' +
-      '<div><h3 style="font-size:15px">Mezonlar</h3><div class="bars">' + T.mez.map(function (m, k) { return '<div class="bar"><div class="bl"><span>' + esc(m) + '</span><span><b style="color:var(--ink)">' + t.avg[k].toFixed(2) + '</b> <span class="small">(umumiy ' + T.crit[k].v.toFixed(2) + ')</span></span></div><div class="bt"><i style="width:' + (t.avg[k] / 5 * 100) + '%;background:' + col(k) + '"></i></div></div>'; }).join('') + '</div></div></div>' +
+    if (!t.ok) { modal('<div class="modal-head"><h3 style="margin:0">' + esc(t.o) + '</h3><button class="x" data-close>×</button></div><p>Bu oʻqituvchini hozircha <b>' + t.n + '</b> nafar oʻquvchi baholagan. Oʻquvchilar anonimligini himoya qilish uchun natija kamida ' + MIN_K + ' nafar oʻquvchi baholaganda koʻrsatiladi.</p>'); return; }
+    modal('<div class="modal-head"><div><h3 style="margin:0">' + esc(t.o) + '</h3><div class="mut small">' + esc(t.f.join(' · ')) + ' · <b>' + t.n + ' nafar oʻquvchi</b> baholagan</div></div><button class="x" data-close>×</button></div>' +
+      '<div class="ig-two" style="gap:20px;align-items:center"><div><div class="gauge">' + gaugeSVG(t.ind, 5, 220) + '<div class="mut small">umumiy indeks</div></div></div><div>' + '<div class="small" style="font-weight:600;margin:4px 0 2px">Qoʻyilgan ballar</div><div class="mut small" style="margin-bottom:8px">' + t.n + ' oʻquvchi × ' + T.mez.length + ' mezon = ' + t.dist.reduce(function (a, b) { return a + b; }, 0) + ' ta ball</div>' + tbars([5, 4, 3, 2, 1].map(function (v) { return { l: '«' + v + '» ball', v: t.dist[v - 1] }; }), t.dist.reduce(function (a, b) { return a + b; }, 0), ' marta') + '</div>' +
+      '<div style="grid-column:1/-1"><h3 style="font-size:15px;margin-bottom:2px">Mezonlar boʻyicha ballar</h3><div class="mut small" style="margin-bottom:10px">Har bir mezonga nechta «5», «4», «3»… qoʻyilgani (' + t.n + ' oʻquvchi). Past ballar rang bilan ajratilgan.</div>' +
+      '<div class="tw" style="max-height:none"><table class="t mzt"><thead><tr><th>Mezon</th>' + [5, 4, 3, 2, 1].map(function (v) { return '<th class="num">«' + v + '»</th>'; }).join('') + '<th class="num">Oʻrt.</th></tr></thead><tbody>' +
+      T.mez.map(function (m, k) {
+        return '<tr><td class="small">' + esc(m) + '</td>' + [5, 4, 3, 2, 1].map(function (v) {
+          var c = t.dk[k][v - 1], bad = v <= 3 && c > 0;
+          return '<td class="num">' + (c ? '<span class="mzc' + (bad ? (v <= 2 ? ' r' : ' o') : '') + '">' + c + '</span>' : '<span class="mut">·</span>') + '</td>';
+        }).join('') + '<td class="num nowrap"><b>' + t.avg[k].toFixed(2) + '</b><div class="mut um" style="font-size:11px">umumiy ' + T.crit[k].v.toFixed(2) + '</div></td></tr>';
+      }).join('') + '</tbody></table></div></div></div>' +
       '<h3 style="font-size:15px;margin-top:16px">Oʻquvchilar izohlari (' + t.izoh.length + ')</h3>' + (t.izoh.length ? '<div class="texts">' + t.izoh.map(function (x) { return '<div>' + esc(x) + '</div>'; }).join('') + '</div>' : '<p class="mut small">Izoh qoldirilmagan.</p>'), true);
   }
   function tMez() {
@@ -1878,7 +1891,7 @@ function resultsTeacher(R) {
     var w = T.shown.filter(function (t) { return t.izoh.length; });
     $('#rB').innerHTML = '<div class="card"><h3>Umumiy takliflar (' + T.umumiy.length + ')</h3>' + (T.umumiy.length ? '<div class="texts">' + T.umumiy.map(function (x) { return '<div>' + esc(x) + '</div>'; }).join('') + '</div>' : '<p class="mut small">Hali yoʻq.</p>') + '</div>' +
       w.map(function (t) { return '<div class="card"><h3>' + esc(t.o) + ' <span class="mut small" style="font-weight:400">' + esc(t.f.join(', ')) + '</span></h3><div class="texts">' + t.izoh.map(function (x) { return '<div>' + esc(x) + '</div>'; }).join('') + '</div></div>'; }).join('') +
-      '<p class="mut small">Izohlar aralash tartibda koʻrsatiladi; kamida ' + MIN_K + ' ta baho olgan oʻqituvchilarnikigina chiqadi.</p>';
+      '<p class="mut small">Izohlar aralash tartibda koʻrsatiladi; kamida ' + MIN_K + ' nafar oʻquvchi baholagan oʻqituvchilarnikigina chiqadi.</p>';
   }
   draw();
 }
@@ -1905,9 +1918,9 @@ function teacherReport(s, T, R) {
   var h = '<div class="hd">' + esc(APP.muassasa).toUpperCase() + '<br><span style="font-weight:400">Taʼlim sifatini taʼminlash boʻlimi</span></div>' +
     '<div class="meta"><span>' + esc(fmtDate(R.bugunSana || '')) + '</span><span>Anonim soʻrovnoma</span></div>' +
     '<h1>«' + esc(s.nomi) + '» natijalari boʻyicha</h1><div style="text-align:center;font-weight:700;margin-bottom:14px">MAʼLUMOTNOMA</div>' +
-    '<h2>1. Umumiy maʼlumot</h2><p>Soʻrovnomada <b>' + R.javoblar.length + '</b> nafar oʻquvchi anonim tarzda ishtirok etib, jami <b>' + T.nb + '</b> ta baho qoʻydi. Har bir oʻquvchi kamida ' + (s.sozlama.min || 5) + ' nafar oʻqituvchini ' + T.mez.length + ' ta mezon boʻyicha 1–5 ball shkalasida baholadi. Oʻquvchilar anonimligini taʼminlash maqsadida kamida ' + MIN_K + ' ta baho olgan ' + T.shown.length + ' nafar oʻqituvchining natijalari keltirildi.</p>' +
+    '<h2>1. Umumiy maʼlumot</h2><p>Soʻrovnomada <b>' + R.javoblar.length + '</b> nafar oʻquvchi anonim tarzda ishtirok etib, jami <b>' + T.nb + '</b> marta oʻqituvchini baholadi. Har bir oʻquvchi kamida ' + (s.sozlama.min || 5) + ' nafar oʻqituvchini ' + T.mez.length + ' ta mezon boʻyicha 1–5 ball shkalasida baholadi. Oʻquvchilar anonimligini taʼminlash maqsadida kamida ' + MIN_K + ' ta baho olgan ' + T.shown.length + ' nafar oʻqituvchining natijalari keltirildi.</p>' +
     '<h2>2. Mezonlar boʻyicha oʻrtacha ballar</h2><table><thead><tr><th>Mezon</th><th class="n">Oʻrtacha</th></tr></thead><tbody>' + T.crit.map(function (c) { return '<tr><td>' + esc(c.l) + '</td><td class="n">' + c.v.toFixed(2) + '</td></tr>'; }).join('') + '</tbody></table>' +
-    '<h2>3. Oʻqituvchilar reytingi</h2><table><thead><tr><th class="n">#</th><th>Oʻqituvchi</th><th>Fan(lar)</th><th class="n">Baho</th>' + T.mez.map(function (m, k) { return '<th class="n">M' + (k + 1) + '</th>'; }).join('') + '<th class="n">Indeks</th></tr></thead><tbody>' +
+    '<h2>3. Oʻqituvchilar reytingi</h2><table><thead><tr><th class="n">#</th><th>Oʻqituvchi</th><th>Fan(lar)</th><th class="n">Oʻquvchi</th>' + T.mez.map(function (m, k) { return '<th class="n">M' + (k + 1) + '</th>'; }).join('') + '<th class="n">Indeks</th></tr></thead><tbody>' +
       sorted.map(function (t) { return '<tr><td class="n">' + (++rank) + '</td><td>' + esc(t.o) + '</td><td>' + esc(t.f.join(', ')) + '</td><td class="n">' + t.n + '</td>' + t.avg.map(function (v) { return '<td class="n">' + v.toFixed(2) + '</td>'; }).join('') + '<td class="n"><b>' + t.ind.toFixed(2) + '</b></td></tr>'; }).join('') + '</tbody></table>' +
     '<p style="font-size:11px">' + T.mez.map(function (m, k) { return 'M' + (k + 1) + ' — ' + esc(m); }).join('; ') + '.</p>' +
     '<h2>4. Xulosa</h2><div contenteditable="true"><ol><li>Oʻrtacha eng past mezon — «' + esc(weak ? weak.l : '') + '» (' + (weak ? weak.v.toFixed(2) : '') + ').</li><li>Umumiy indeksi 3,5 dan past oʻqituvchilar soni: ' + T.shown.filter(function (t) { return t.ind < 3.5; }).length + ' nafar.</li><li></li></ol></div>' +
