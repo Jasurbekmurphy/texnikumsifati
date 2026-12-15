@@ -1817,19 +1817,36 @@ function resultsTeacher(R) {
     '<div class="kpis">' + kpi('Ishtirokchilar', R.javoblar.length, 'anonim javob') + kpi('Baholashlar', T.nb, 'oʻquvchi → oʻqituvchi') +
     kpi('Oʻqituvchilar', T.shown.length + ' / ' + T.list.length, 'natijasi koʻrinadi') + kpi('Oʻrtacha indeks', avgAll ? avgAll.toFixed(2) : '—', '5 balldan') +
     kpi('Kam baholangan', T.list.length - T.shown.length, MIN_K + ' oʻquvchidan kam') + '</div>' +
-    '<div class="tabs" id="rT"><a data-t="infografika" class="on">Infografika</a><a data-t="reyting">Reyting</a><a data-t="mezon">Mezonlar</a><a data-t="izoh">Izohlar</a><a data-t="muv">Teng taqsimot</a></div><div id="rB"></div>';
+    '<div class="tabs" id="rT"><a data-t="infografika" class="on">Infografika</a><a data-t="reyting">Reyting</a><a data-t="mezon">Mezonlar</a><a data-t="izoh">Izohlar</a><a data-t="muv">Guruhlar</a></div><div id="rB"></div>';
   $$('#rT a').forEach(function (a) { a.addEventListener('click', function () { $$('#rT a').forEach(function (x) { x.classList.remove('on'); }); a.classList.add('on'); tab = a.dataset.t; draw(); }); });
   function draw() { ({ infografika: tInfo, reyting: tRey, mezon: tMez, izoh: tIz, muv: tMuv })[tab](); }
   function tMuv() {
     var tg = s.sozlama.tGuruhlar || [], G = yuklamaGroups(s.sozlama.yuklama || []).filter(function (g) { return !tg.length || tg.indexOf(g.guruh) >= 0; });
     var H = {}; (R.hisob || []).forEach(function (h) { (H[h.guruh] = H[h.guruh] || {})[h.oqituvchi] = Number(h.n); });
-    $('#rB').innerHTML = '<div class="card"><h3>Guruhlar boʻyicha teng taqsimot</h3><p class="cap mut small" style="margin:0 0 12px">Har bir oʻquvchiga oʻsha guruhda eng kam baholangan oʻqituvchilar biriktiriladi. Bu yerda har bir oʻqituvchi necha marta baholangani koʻrinadi (ballar emas).</p>' +
-      '<div class="tw"><table class="t"><thead><tr><th>Guruh</th><th class="num">Oʻqituvchi</th><th class="num">Eng kam</th><th class="num">Eng koʻp</th><th>Oʻqituvchilar (baholar soni)</th></tr></thead><tbody>' +
-      G.map(function (g) {
-        var h = H[g.guruh] || {}, ns = g.oqituvchilar.map(function (t) { return h[t.o] || 0; }), mn = Math.min.apply(null, ns), mx = Math.max.apply(null, ns);
-        return '<tr><td><b>' + esc(g.guruh) + '</b></td><td class="num">' + g.oqituvchilar.length + '</td><td class="num">' + mn + '</td><td class="num">' + mx + '</td><td class="small">' +
-          g.oqituvchilar.slice().sort(function (a, b) { return (h[a.o] || 0) - (h[b.o] || 0); }).map(function (t) { var v = h[t.o] || 0; return '<span style="white-space:nowrap;margin-right:10px' + (v === mn && mx - mn > 2 ? ';color:var(--err)' : '') + '">' + esc(t.o) + ' <b>' + v + '</b></span>'; }).join('') + '</td></tr>';
-      }).join('') + '</tbody></table></div></div>';
+    var GS = {}, gsum = 0; (R.gsoni || []).forEach(function (r) { GS[r.guruh] = Number(r.n); gsum += Number(r.n); });
+    var GJ = {}; (R.gjami || []).forEach(function (r) { GJ[r.guruh] = Number(r.n); });
+    var exact = gsum === R.javoblar.length;   // hisoblagich yangilanishdan oldingi javoblarni bilmaydi
+    var rows = G.map(function (g) {
+      var h = H[g.guruh] || {}, ns = g.oqituvchilar.map(function (t) { return h[t.o] || 0; }), mn = Math.min.apply(null, ns), mx = Math.max.apply(null, ns);
+      var n = exact ? (GS[g.guruh] || 0) : Math.max(GS[g.guruh] || 0, mx);
+      return { g: g, h: h, mn: mn, mx: mx, n: n, jami: GJ[g.guruh] || 0 };
+    });
+    var tot = rows.reduce(function (a, r) { return a + r.n; }, 0), totJ = rows.reduce(function (a, r) { return a + r.jami; }, 0);
+    function cnt(r) {
+      var t = (exact ? '' : '≥') + r.n;
+      if (!r.jami) return '<b>' + t + '</b>';
+      var p = Math.round(r.n / r.jami * 100), c = p >= 60 ? 'var(--ok)' : p >= 30 ? 'var(--c3)' : 'var(--err)';
+      return '<b>' + t + '</b><span class="mut"> / ' + r.jami + '</span><div style="height:5px;border-radius:3px;background:var(--line);margin-top:4px;min-width:60px"><i style="display:block;height:5px;border-radius:3px;width:' + Math.min(100, p) + '%;background:' + c + '"></i></div><span class="small" style="color:' + c + '">' + p + '%</span>';
+    }
+    $('#rB').innerHTML = '<div class="card"><h3>Guruhlar boʻyicha qatnashish</h3><p class="cap mut small" style="margin:0 0 12px">Har bir guruhdan nechta oʻquvchi soʻrovnomani toʻldirgani' + (totJ ? ' (bazadagi oʻquvchilar soniga nisbatan)' : '') + '. Javoblarga guruh yozilmaydi, bu faqat umumiy son.' +
+      (exact ? '' : '<br><b>≥</b> belgisi: yangilanishdan oldingi javoblar guruhlarga ajratilmagan, shuning uchun bu yerda eng kami koʻrsatilgan. Yangi javoblar aniq hisoblanadi.') + '</p>' +
+      '<div class="tw"><table class="t"><thead><tr><th>Guruh</th><th class="num">Toʻldirgan oʻquvchi</th><th class="num">Oʻqituvchi</th><th class="num">Eng kam</th><th class="num">Eng koʻp</th><th>Oʻqituvchilar (necha marta baholangan)</th></tr></thead><tbody>' +
+      rows.slice().sort(function (a, b) { return a.n - b.n; }).map(function (r) {
+        return '<tr><td><b>' + esc(r.g.guruh) + '</b></td><td class="num nowrap">' + cnt(r) + '</td><td class="num">' + r.g.oqituvchilar.length + '</td><td class="num">' + r.mn + '</td><td class="num">' + r.mx + '</td><td class="small">' +
+          r.g.oqituvchilar.slice().sort(function (a, b) { return (r.h[a.o] || 0) - (r.h[b.o] || 0); }).map(function (t) { var v = r.h[t.o] || 0; return '<span style="white-space:nowrap;margin-right:10px' + (v === r.mn && r.mx - r.mn > 2 ? ';color:var(--err)' : '') + '">' + esc(t.o) + ' <b>' + v + '</b></span>'; }).join('') + '</td></tr>';
+      }).join('') +
+      '<tr><td><b>Jami</b></td><td class="num"><b>' + (exact ? R.javoblar.length : R.javoblar.length) + '</b>' + (totJ ? '<span class="mut"> / ' + totJ + '</span>' : '') + '</td><td colspan="4"></td></tr>' +
+      '</tbody></table></div></div>';
   }
   function tInfo() {
     if (!T.shown.length) { $('#rB').innerHTML = '<div class="card empty"><b>Hali yetarli baho yoʻq</b>Har bir oʻqituvchini kamida ' + MIN_K + ' nafar oʻquvchi baholaganda natijalar shu yerda paydo boʻladi. Hozircha baholashlar: ' + T.nb + '.</div>'; return; }

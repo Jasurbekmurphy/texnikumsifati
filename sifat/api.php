@@ -28,6 +28,7 @@ function db() {
     CREATE TABLE IF NOT EXISTS sessiyalar(token TEXT PRIMARY KEY, muddat INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS kirish_xato(ip TEXT, vaqt INTEGER);
     CREATE TABLE IF NOT EXISTS oq_hisob(sid TEXT NOT NULL, guruh TEXT NOT NULL, oqituvchi TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(sid, guruh, oqituvchi));
+    CREATE TABLE IF NOT EXISTS oq_guruh(sid TEXT NOT NULL, guruh TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(sid, guruh));
   ");
   seed_once($pdo);
   return $pdo;
@@ -255,6 +256,8 @@ function submit_teacher($s, $p) {
   // hisoblagich: faqat "guruh -> o'qituvchi -> necha marta" (kim va qanday baholagani yo'q)
   $st = db()->prepare('INSERT INTO oq_hisob(sid,guruh,oqituvchi,n) VALUES(?,?,?,1) ON CONFLICT(sid,guruh,oqituvchi) DO UPDATE SET n=n+1');
   foreach ($bah as $b) $st->execute([$s['id'], $grp['guruh'], $b['o']]);
+  // faqat son: shu guruhdan nechta oʻquvchi toʻldirgani (javobga bogʻlanmaydi)
+  q('INSERT INTO oq_guruh(sid,guruh,n) VALUES(?,?,1) ON CONFLICT(sid,guruh) DO UPDATE SET n=n+1', [$s['id'], $grp['guruh']]);
   return ['ok' => true, 'fish' => ''];
 }
 
@@ -347,7 +350,7 @@ function adm_duplicate($token, $id) {
 }
 function adm_delete($token, $id) {
   chk($token);
-  q('DELETE FROM javoblar WHERE sid=?', [str($id)]); q('DELETE FROM oq_hisob WHERE sid=?', [str($id)]); q('DELETE FROM sorovnomalar WHERE id=?', [str($id)]); return true;
+  q('DELETE FROM javoblar WHERE sid=?', [str($id)]); q('DELETE FROM oq_hisob WHERE sid=?', [str($id)]); q('DELETE FROM oq_guruh WHERE sid=?', [str($id)]); q('DELETE FROM sorovnomalar WHERE id=?', [str($id)]); return true;
 }
 
 // ====== ADMIN: natijalar ======
@@ -361,7 +364,11 @@ function adm_results($token, $id) {
   if ($s['turi'] === 'shaxsiy' || soz($s, 'guruhSorash', false))
     foreach (audience($s) as $t) $aud[] = ['bosqich' => $t['bosqich'], 'guruh' => $t['guruh'], 'yonalish' => $t['yonalish'], 'fish' => $t['fish']];
   $out = ['survey' => $s, 'javoblar' => $res, 'auditoriya' => $aud, 'url' => '', 'bugunSana' => today_()];
-  if ($s['turi'] === 'oqituvchi') $out['hisob'] = all('SELECT guruh, oqituvchi, n FROM oq_hisob WHERE sid=?', [$s['id']]);
+  if ($s['turi'] === 'oqituvchi') {
+    $out['hisob'] = all('SELECT guruh, oqituvchi, n FROM oq_hisob WHERE sid=?', [$s['id']]);
+    $out['gsoni'] = all('SELECT guruh, n FROM oq_guruh WHERE sid=?', [$s['id']]);
+    $out['gjami'] = all('SELECT guruh, COUNT(*) n FROM talabalar GROUP BY guruh');
+  }
   return $out;
 }
 function adm_deleteResponse($token, $id, $kalit) { chk($token); q('DELETE FROM javoblar WHERE sid=? AND kalit=?', [str($id), str($kalit)]); return true; }
